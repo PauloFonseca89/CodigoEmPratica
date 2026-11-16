@@ -1,0 +1,149 @@
+{
+  "entry": "reservar",
+  "entryFile": "src/reservas.mjs",
+  "runtime": "node",
+  "files": {
+    "src/reservas.mjs": "// INC-204: a última unidade e SKUs repetidos falham.\nexport const reservar=(stock,pedidos)=>{const novo={...stock};for(const p of pedidos){if(!Object.hasOwn(stock,p.sku)||!Number.isInteger(p.quantidade)||p.quantidade<1||stock[p.sku]<=p.quantidade)return {ok:false,stock:{...stock}};novo[p.sku]=stock[p.sku]-p.quantidade;}return {ok:true,stock:novo};};",
+    "test/regressao.mjs": "import assert from \"node:assert/strict\";\nexport function verificar(reservar){\n  // Reproduz os dois sintomas antes da correção.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        {
+          "A": 5
+        },
+        [
+          {
+            "sku": "A",
+            "quantidade": 5
+          }
+        ]
+      ],
+      "expected": {
+        "ok": true,
+        "stock": {
+          "A": 0
+        }
+      },
+      "label": "Última unidade",
+      "extra": false
+    },
+    {
+      "input": [
+        {
+          "A": 5
+        },
+        [
+          {
+            "sku": "A",
+            "quantidade": 2
+          },
+          {
+            "sku": "A",
+            "quantidade": 2
+          }
+        ]
+      ],
+      "expected": {
+        "ok": true,
+        "stock": {
+          "A": 1
+        }
+      },
+      "label": "Acumular SKU",
+      "extra": true
+    },
+    {
+      "input": [
+        {
+          "A": 5
+        },
+        [
+          {
+            "sku": "A",
+            "quantidade": 3
+          },
+          {
+            "sku": "A",
+            "quantidade": 3
+          }
+        ]
+      ],
+      "expected": {
+        "ok": false,
+        "stock": {
+          "A": 5
+        }
+      },
+      "label": "Recusar sem alteração parcial",
+      "extra": true
+    },
+    {
+      "input": [
+        {
+          "A": 5
+        },
+        [
+          {
+            "sku": "X",
+            "quantidade": 1
+          }
+        ]
+      ],
+      "expected": {
+        "ok": false,
+        "stock": {
+          "A": 5
+        }
+      },
+      "label": "SKU inexistente",
+      "extra": true
+    },
+    {
+      "input": [
+        {
+          "A": 0
+        },
+        []
+      ],
+      "expected": {
+        "ok": true,
+        "stock": {
+          "A": 0
+        }
+      },
+      "label": "Pedido vazio",
+      "extra": true
+    },
+    {
+      "input": [],
+      "expected": {
+        "correta": true,
+        "limite": true,
+        "duplicados": true
+      },
+      "label": "O teu teste deteta as duas regressões",
+      "extra": true,
+      "kind": "test-suite",
+      "entry": "verificar",
+      "entryFile": "test/regressao.mjs",
+      "candidates": [
+        {
+          "label": "correta",
+          "correct": true,
+          "source": "(stock,pedidos)=>{const novo={...stock};for(const p of pedidos){if(!Object.hasOwn(novo,p.sku)||!Number.isInteger(p.quantidade)||p.quantidade<1||novo[p.sku]<p.quantidade)return {ok:false,stock:{...stock}};novo[p.sku]-=p.quantidade;}return {ok:true,stock:novo};}"
+        },
+        {
+          "label": "limite",
+          "correct": false,
+          "source": "(stock,pedidos)=>{const novo={...stock};for(const p of pedidos){if(!Object.hasOwn(novo,p.sku)||!Number.isInteger(p.quantidade)||p.quantidade<1||novo[p.sku]<=p.quantidade)return {ok:false,stock:{...stock}};novo[p.sku]-=p.quantidade;}return {ok:true,stock:novo};}"
+        },
+        {
+          "label": "duplicados",
+          "correct": false,
+          "source": "(stock,pedidos)=>{const novo={...stock};for(const p of pedidos){if(!Object.hasOwn(stock,p.sku)||!Number.isInteger(p.quantidade)||p.quantidade<1||stock[p.sku]<p.quantidade)return {ok:false,stock:{...stock}};novo[p.sku]=stock[p.sku]-p.quantidade;}return {ok:true,stock:novo};}"
+        }
+      ]
+    }
+  ]
+}

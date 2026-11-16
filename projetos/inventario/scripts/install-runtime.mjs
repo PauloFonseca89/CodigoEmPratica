@@ -1,0 +1,20 @@
+import {mkdir,writeFile,readFile,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const version='26.13.1';
+const directory=new URL('../.local/runtime/',import.meta.url);
+await mkdir(directory,{recursive:true});
+const target=new URL('node.exe',directory);
+if(process.platform!=='win32'||process.arch!=='x64')throw Error('Usa Node >=26.1 com --allow-net disponível e define CODIGO_NODE com o seu caminho. O instalador automático suporta Windows x64.');
+try{const actual=execFileSync(fileURLToPath(target),['--version'],{windowsHide:true,encoding:'utf8'}).trim();if(actual==='v'+version){console.log('Runtime local já preparado: '+actual);process.exit(0);}}catch{}
+const base=`https://nodejs.org/dist/v${version}/`;
+console.log('A descarregar Node '+version+' para .local/runtime (apenas nesta instalação)…');
+const sums=await fetch(base+'SHASUMS256.txt');if(!sums.ok)throw Error('Não foi possível obter os hashes oficiais: '+sums.status);
+const expected=(await sums.text()).split('\n').find(line=>line.endsWith('  win-x64/node.exe'))?.split(/\s+/)[0];
+if(!expected||!/^[a-f0-9]{64}$/.test(expected))throw Error('Hash oficial em falta.');
+const response=await fetch(base+'win-x64/node.exe');if(!response.ok)throw Error('Download recusado: '+response.status);
+const bytes=Buffer.from(await response.arrayBuffer());
+if(createHash('sha256').update(bytes).digest('hex')!==expected)throw Error('O executável não corresponde ao SHA-256 oficial.');
+const pending=new URL('node.download',directory);await writeFile(pending,bytes);await rename(pending,target);
+console.log('Runtime verificado e guardado: '+execFileSync(fileURLToPath(target),['--version'],{encoding:'utf8',windowsHide:true}).trim());

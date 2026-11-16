@@ -1,0 +1,107 @@
+{
+  "entry": "criarPesquisa",
+  "entryFile": "src/pesquisa.mjs",
+  "runtime": "node",
+  "files": {
+    "src/pesquisa.mjs": "export function criarPesquisa(buscar,mostrar){\n  // Devolve uma função async que protege a intenção mais recente.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          {
+            "q": "a",
+            "delay": 30,
+            "result": [
+              "velho"
+            ]
+          },
+          {
+            "q": "ab",
+            "delay": 1,
+            "result": [
+              "novo"
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "novo"
+        ]
+      ],
+      "label": "Corrida",
+      "extra": false,
+      "kind": "search"
+    },
+    {
+      "input": [
+        [
+          {
+            "q": "a",
+            "delay": 30,
+            "result": [
+              "velho"
+            ]
+          },
+          {
+            "q": "",
+            "delay": 0,
+            "result": []
+          }
+        ]
+      ],
+      "expected": [
+        []
+      ],
+      "label": "Limpar invalida o pedido",
+      "extra": true,
+      "kind": "search"
+    },
+    {
+      "input": [
+        [
+          {
+            "q": "a",
+            "delay": 30,
+            "error": "antigo"
+          },
+          {
+            "q": "ab",
+            "delay": 1,
+            "result": [
+              "novo"
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "novo"
+        ]
+      ],
+      "label": "Falha antiga",
+      "extra": true,
+      "kind": "search"
+    },
+    {
+      "input": [
+        [
+          {
+            "q": "x",
+            "delay": 1,
+            "error": "rede"
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "erro": "Não foi possível pesquisar."
+        }
+      ],
+      "label": "Falha atual",
+      "extra": true,
+      "kind": "search"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "oficina-modulos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/check.mjs",
+    "start": "node tools/server.mjs",
+    "entregar": "node tools/export.mjs",
+    "preparar": "node scripts/install-runtime.mjs"
+  },
+  "engines": {
+    "node": ">=24.14"
+  }
+}

@@ -1,0 +1,1 @@
+export const aplicar=(total,codigo)=>codigo==="OFICINA10"&&total>5000?Math.round(total*.9):total;

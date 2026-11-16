@@ -1,0 +1,2 @@
+// INC-204: a última unidade e SKUs repetidos falham.
+export const reservar=(stock,pedidos)=>{const novo={...stock};for(const p of pedidos){if(!Object.hasOwn(stock,p.sku)||!Number.isInteger(p.quantidade)||p.quantidade<1||stock[p.sku]<=p.quantidade)return {ok:false,stock:{...stock}};novo[p.sku]=stock[p.sku]-p.quantidade;}return {ok:true,stock:novo};};

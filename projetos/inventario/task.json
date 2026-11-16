@@ -1,0 +1,137 @@
+{
+  "entry": "responder",
+  "entryFile": "src/api.mjs",
+  "runtime": "node",
+  "files": {
+    "src/api.mjs": "import {listar,guardar} from \"./repositorio.mjs\";\nexport async function responder(req) {\n  return Response.json({erro:\"Por implementar\"},{status:501});\n}",
+    "src/repositorio.mjs": "import {readFile,writeFile} from \"node:fs/promises\";\nexport async function listar() { return []; }\nexport async function guardar(produtos) {\n  // Grava apenas em data/stock.json.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        {
+          "path": "/produtos",
+          "method": "GET"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "body": []
+        }
+      ],
+      "label": "Lista inicial",
+      "extra": false,
+      "kind": "api",
+      "files": {
+        "data/stock.json": "[]"
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/produtos",
+          "method": "POST",
+          "body": {
+            "nome": " Papel ",
+            "quantidade": 0
+          }
+        },
+        {
+          "path": "/produtos",
+          "method": "GET"
+        }
+      ],
+      "expected": {
+        "resultado": [
+          {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "nome": "Papel",
+              "quantidade": 0
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "nome": "Papel",
+                "quantidade": 0
+              }
+            ]
+          }
+        ],
+        "ficheiros": {
+          "dados": [
+            {
+              "id": 1,
+              "nome": "Papel",
+              "quantidade": 0
+            }
+          ]
+        }
+      },
+      "label": "Zero e persistência real",
+      "extra": true,
+      "kind": "api",
+      "files": {
+        "data/stock.json": "[]"
+      },
+      "inspectFiles": {
+        "dados": {
+          "path": "data/stock.json",
+          "json": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/produtos",
+          "method": "POST",
+          "body": "{"
+        },
+        {
+          "path": "/produtos",
+          "method": "POST",
+          "body": {
+            "nome": " ",
+            "quantidade": 3
+          }
+        },
+        {
+          "path": "/x",
+          "method": "GET"
+        }
+      ],
+      "expected": [
+        {
+          "status": 400,
+          "body": {
+            "erro": "JSON inválido."
+          }
+        },
+        {
+          "status": 422,
+          "body": {
+            "erro": "Produto inválido."
+          }
+        },
+        {
+          "status": 404,
+          "body": {
+            "erro": "Não encontrado."
+          }
+        }
+      ],
+      "label": "Falhas previstas",
+      "extra": true,
+      "kind": "api",
+      "files": {
+        "data/stock.json": "[]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Ambiente JavaScript isolado</title></head><body><script>
+'use strict';
+// Origem opaca (iframe sandbox), CSP sem rede, sem acesso ao DOM da escola.
+const parentOrigin = new URL(document.referrer).origin;
+let active = false;
+addEventListener('message', async event => {
+  if (event.source !== parent || event.origin !== parentOrigin || active) return;
+  const {id,code,entry,cases,engine} = event.data;
+  if (typeof id !== 'string' || typeof engine !== 'string' || !Array.isArray(cases)) return;
+  active=true;
+  const outputs=[];
+  for (const test of cases) {
+    const output=await new Promise(resolve => {
+      const source='const executeCase = '+engine+'; onmessage = async e => { try { postMessage(await executeCase(e.data.code,e.data.entry,e.data.test)); } catch { postMessage({status:"runtime",message:"Não foi possível devolver o resultado."}); } };';
+      const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+      let worker;
+      let done=false;
+      const finish=result=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();URL.revokeObjectURL(url);resolve(result);};
+      const timer=setTimeout(()=>finish({status:'timeout',message:'Tempo limite de 1200 ms por caso. Verifica a condição de paragem ou uma Promise que nunca termina.'}),1200);
+      try {worker=new Worker(url);worker.onmessage=e=>finish(e.data);worker.onerror=()=>finish({status:'runtime',message:'O programa terminou com um erro no ambiente isolado.'});worker.postMessage({code,entry,test});}
+      catch {finish({status:'infrastructure',message:'O navegador não conseguiu iniciar o Worker isolado.'});}
+    });
+    outputs.push(output);
+    // Um ciclo infinito não precisa de ser repetido para cada entrada.
+    if(output.status==='timeout'){while(outputs.length<cases.length)outputs.push({...output});break;}
+  }
+  parent.postMessage({id,outputs},parentOrigin);
+  active=false;
+});
+parent.postMessage({ready:true},parentOrigin);
+</script></body></html>

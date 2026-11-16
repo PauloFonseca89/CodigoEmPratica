@@ -1,0 +1,254 @@
+{
+  "entry": "responder",
+  "entryFile": "src/api.mjs",
+  "runtime": "project",
+  "files": {
+    "src/api.mjs": "import {ler,gravar} from \"./repositorio.mjs\";\nexport async function responder(req){return Response.json({erro:\"Por implementar\"},{status:501});}",
+    "src/repositorio.mjs": "import {readFile,writeFile} from \"node:fs/promises\";\nexport async function ler(){return [];}\nexport async function gravar(chamados){\n}",
+    "public/vista.html": "<h1>Assistência da oficina</h1><form><label for=\"titulo\">Novo chamado</label><input id=\"titulo\" name=\"titulo\" maxlength=\"120\"><button>Criar chamado</button></form><label for=\"estado\">Mostrar</label><select id=\"estado\" name=\"estado\"><option value=\"todos\">Todos</option><option value=\"aberto\">Abertos</option><option value=\"concluido\">Concluídos</option></select><p class=\"erro\" role=\"alert\"></p><ul></ul><p class=\"vazio\" role=\"status\"></p>",
+    "public/estilo.css": "/* Constrói uma interface responsiva com foco visível. */",
+    "public/ui.mjs": "export async function montar(root,fetcher){\n  // Usa o contrato HTTP da especificação.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        {
+          "path": "/chamados",
+          "method": "POST",
+          "body": {
+            "titulo": " Arranjar "
+          }
+        },
+        {
+          "path": "/chamados"
+        }
+      ],
+      "expected": {
+        "resultado": [
+          {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "titulo": "Arranjar",
+              "estado": "aberto"
+            }
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "titulo": "Arranjar",
+                "estado": "aberto"
+              }
+            ]
+          }
+        ],
+        "ficheiros": {
+          "dados": [
+            {
+              "id": 1,
+              "titulo": "Arranjar",
+              "estado": "aberto"
+            }
+          ]
+        }
+      },
+      "label": "API e gravação",
+      "extra": false,
+      "engine": "node",
+      "kind": "api",
+      "files": {
+        "data/chamados.json": "[]"
+      },
+      "inspectFiles": {
+        "dados": {
+          "path": "data/chamados.json",
+          "json": true
+        }
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/chamados",
+          "method": "POST",
+          "body": {
+            "titulo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        {
+          "path": "/chamados/9",
+          "method": "PATCH"
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "body": {
+            "erro": "Título inválido."
+          }
+        },
+        {
+          "status": 404,
+          "body": {
+            "erro": "Não encontrado."
+          }
+        }
+      ],
+      "label": "Limites e ausência",
+      "extra": true,
+      "engine": "node",
+      "kind": "api",
+      "files": {
+        "data/chamados.json": "[]"
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/chamados/1",
+          "method": "PATCH"
+        },
+        {
+          "path": "/chamados"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "body": {
+            "id": 1,
+            "titulo": "A",
+            "estado": "concluido"
+          }
+        },
+        {
+          "status": 200,
+          "body": [
+            {
+              "id": 1,
+              "titulo": "A",
+              "estado": "concluido"
+            }
+          ]
+        }
+      ],
+      "label": "Concluir e reler",
+      "extra": true,
+      "engine": "node",
+      "kind": "api",
+      "files": {
+        "data/chamados.json": "[{\"id\":1,\"titulo\":\"A\",\"estado\":\"aberto\"}]"
+      }
+    },
+    {
+      "input": [],
+      "expected": {
+        "titulos": [
+          "<b>Teste</b>"
+        ],
+        "html": 0
+      },
+      "label": "UI cria texto literal",
+      "extra": false,
+      "engine": "dom",
+      "entry": "montar",
+      "entryFile": "public/ui.mjs",
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "cssFile": "public/estilo.css",
+      "service": "chamados",
+      "actions": [
+        {
+          "selector": "input[name=titulo]",
+          "value": "<b>Teste</b>",
+          "event": "input"
+        },
+        {
+          "selector": "form",
+          "event": "submit",
+          "wait": 20
+        }
+      ],
+      "observe": {
+        "titulos": {
+          "selector": "[data-titulo]",
+          "read": "texts"
+        },
+        "html": {
+          "selector": "li b",
+          "read": "count"
+        }
+      }
+    },
+    {
+      "input": [],
+      "expected": {
+        "total": 0,
+        "vazio": "Sem chamados."
+      },
+      "label": "UI conclui e filtra",
+      "extra": true,
+      "engine": "dom",
+      "entry": "montar",
+      "entryFile": "public/ui.mjs",
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "cssFile": "public/estilo.css",
+      "service": "chamados",
+      "actions": [
+        {
+          "selector": "button[data-concluir=\"1\"]",
+          "event": "click",
+          "wait": 20
+        },
+        {
+          "selector": "[name=estado]",
+          "value": "aberto",
+          "event": "change"
+        }
+      ],
+      "observe": {
+        "total": {
+          "selector": "li",
+          "read": "count"
+        },
+        "vazio": {
+          "selector": ".vazio",
+          "read": "text"
+        }
+      },
+      "initialTickets": [
+        {
+          "id": 1,
+          "titulo": "A",
+          "estado": "aberto"
+        }
+      ]
+    },
+    {
+      "input": [],
+      "expected": {
+        "erro": "Não foi possível carregar."
+      },
+      "label": "UI trata falha",
+      "extra": true,
+      "engine": "dom",
+      "entry": "montar",
+      "entryFile": "public/ui.mjs",
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "cssFile": "public/estilo.css",
+      "service": "chamados",
+      "actions": [],
+      "observe": {
+        "erro": {
+          "selector": ".erro",
+          "read": "text"
+        }
+      },
+      "failAPI": true
+    }
+  ]
+}

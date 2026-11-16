@@ -1,0 +1,13 @@
+import {writeFile} from 'node:fs/promises';
+import {lessons as base} from '../public/content/javascript.js';
+import {lessons as tools} from '../public/content/javascript-tools.js';
+import {lessons as dom} from '../public/content/javascript-dom.js';
+import {lessons as asyncLessons} from '../public/content/javascript-async.js';
+import {lessons as node} from '../public/content/javascript-node.js';
+import {lessons as quality} from '../public/content/javascript-quality.js';
+import {lessons as exam} from '../public/content/javascript-exam.js';
+import {lessons as sql} from '../public/content/sql.js';
+const sources={'javascript.js':base,'javascript-tools.js':tools,'javascript-dom.js':dom,'javascript-async.js':asyncLessons,'javascript-node.js':node,'javascript-quality.js':quality,'javascript-exam.js':exam,'sql.js':sql};
+const meta={};for(const [source,lessons] of Object.entries(sources))for(const l of lessons)meta[l.id]={title:l.title,source};
+await writeFile(new URL('../public/lesson-meta.js',import.meta.url),'// Gerado por node scripts/sync-lesson-meta.mjs.\nexport const lessonMeta='+JSON.stringify(meta,null,2)+';\n');
+console.log(Object.keys(meta).length+' aulas indexadas sem carregar os textos na página inicial.');

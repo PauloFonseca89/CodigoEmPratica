@@ -1,0 +1,38 @@
+{
+  "entry": "gerarRecibo",
+  "entryFile": "src/recibo.mjs",
+  "runtime": "node",
+  "files": {
+    "src/precos.mjs": "export function total(linhas) {\n  return 0;\n}",
+    "src/recibo.mjs": "import { total } from \"./precos.mjs\";\nexport function gerarRecibo(linhas) {\n  // Calcula uma vez e apresenta o resultado.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          {
+            "preco": 125,
+            "quantidade": 2
+          }
+        ]
+      ],
+      "expected": {
+        "centimos": 250,
+        "etiqueta": "250 cêntimos"
+      },
+      "label": "Recibo",
+      "extra": false
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "centimos": 0,
+        "etiqueta": "0 cêntimos"
+      },
+      "label": "Vazio",
+      "extra": true
+    }
+  ]
+}

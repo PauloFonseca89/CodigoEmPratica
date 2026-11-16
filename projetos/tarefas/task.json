@@ -1,0 +1,149 @@
+{
+  "entry": "montar",
+  "entryFile": "public/ui.mjs",
+  "runtime": "dom",
+  "files": {
+    "public/vista.html": "<h2>As minhas tarefas</h2><form><label for=\"tarefa\">Nova tarefa</label><input id=\"tarefa\" name=\"tarefa\"><button>Adicionar</button></form><label for=\"filtro\">Mostrar</label><select id=\"filtro\"><option value=\"todas\">Todas</option><option value=\"abertas\">Abertas</option><option value=\"feitas\">Feitas</option></select><ul></ul><p class=\"empty\" role=\"status\"></p>",
+    "public/estilo.css": "/* Acrescenta foco visível e um layout que caiba no telemóvel. */",
+    "public/ui.mjs": "export function montar(root,storage) {\n  // Estado, renderização e ações.\n}"
+  },
+  "cases": [
+    {
+      "input": [],
+      "expected": {
+        "tarefas": [
+          "Testar"
+        ],
+        "guardado": "[{\"id\":1,\"texto\":\"Testar\",\"feita\":false}]"
+      },
+      "label": "Criar e guardar",
+      "extra": false,
+      "html": "",
+      "actions": [
+        {
+          "selector": "input[name=tarefa]",
+          "value": " Testar ",
+          "event": "input"
+        },
+        {
+          "selector": "form",
+          "event": "submit"
+        }
+      ],
+      "observe": {
+        "tarefas": {
+          "selector": "li span",
+          "read": "texts"
+        },
+        "guardado": {
+          "selector": "ul",
+          "read": "storage",
+          "key": "tarefas"
+        }
+      },
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "cssFile": "public/estilo.css",
+      "inject": "storage"
+    },
+    {
+      "input": [],
+      "expected": {
+        "total": 0,
+        "vazio": "Sem tarefas."
+      },
+      "label": "Rejeitar vazio",
+      "extra": true,
+      "html": "",
+      "actions": [
+        {
+          "selector": "input[name=tarefa]",
+          "value": "  ",
+          "event": "input"
+        },
+        {
+          "selector": "form",
+          "event": "submit"
+        }
+      ],
+      "observe": {
+        "total": {
+          "selector": "li",
+          "read": "count"
+        },
+        "vazio": {
+          "selector": ".empty",
+          "read": "text"
+        }
+      },
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "inject": "storage"
+    },
+    {
+      "input": [],
+      "expected": {
+        "total": 0
+      },
+      "label": "Concluir e filtrar",
+      "extra": true,
+      "html": "",
+      "actions": [
+        {
+          "selector": "[data-toggle=\"2\"]",
+          "event": "click"
+        },
+        {
+          "selector": "#filtro",
+          "value": "abertas",
+          "event": "change"
+        }
+      ],
+      "observe": {
+        "total": {
+          "selector": "li",
+          "read": "count"
+        }
+      },
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "inject": "storage",
+      "storage": {
+        "tarefas": "[{\"id\":2,\"texto\":\"A\",\"feita\":false}]"
+      }
+    },
+    {
+      "input": [],
+      "expected": {
+        "total": 0,
+        "guardado": "[]"
+      },
+      "label": "Remover e persistir",
+      "extra": true,
+      "html": "",
+      "actions": [
+        {
+          "selector": "[data-remove=\"1\"]",
+          "event": "click"
+        }
+      ],
+      "observe": {
+        "total": {
+          "selector": "li",
+          "read": "count"
+        },
+        "guardado": {
+          "selector": "ul",
+          "read": "storage",
+          "key": "tarefas"
+        }
+      },
+      "module": true,
+      "htmlFile": "public/vista.html",
+      "inject": "storage",
+      "storage": {
+        "tarefas": "[{\"id\":1,\"texto\":\"<b>X</b>\",\"feita\":false}]"
+      }
+    }
+  ]
+}

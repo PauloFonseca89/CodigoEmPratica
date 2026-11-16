@@ -1,0 +1,50 @@
+{
+  "entry": "aplicar",
+  "entryFile": "src/cupao.mjs",
+  "runtime": "node",
+  "files": {
+    "src/cupao.mjs": "export const aplicar=(total,codigo)=>codigo===\"OFICINA10\"&&total>5000?Math.round(total*.9):total;",
+    "test/regressao.mjs": "import assert from \"node:assert/strict\";\nexport function verificar(aplicar) {\n  // Escreve primeiro o teste que falha no bug.\n}"
+  },
+  "cases": [
+    {
+      "input": [
+        5000,
+        "oficina10"
+      ],
+      "expected": 4500,
+      "label": "Código corrigido",
+      "extra": false
+    },
+    {
+      "input": [],
+      "expected": {
+        "correta": true,
+        "limite": true,
+        "normalizacao": true
+      },
+      "label": "O teste prova a regressão",
+      "extra": true,
+      "kind": "test-suite",
+      "candidates": [
+        {
+          "label": "correta",
+          "correct": true,
+          "source": "(total,codigo)=>typeof codigo===\"string\"&&codigo.trim().toUpperCase()===\"OFICINA10\"&&total>=5000?Math.round(total*.9):total"
+        },
+        {
+          "label": "limite",
+          "correct": false,
+          "source": "(t,c)=>c.trim().toUpperCase()===\"OFICINA10\"&&t>5000?Math.round(t*.9):t"
+        },
+        {
+          "label": "normalizacao",
+          "correct": false,
+          "source": "(t,c)=>c===\"OFICINA10\"&&t>=5000?Math.round(t*.9):t"
+        }
+      ],
+      "entry": "verificar",
+      "entryFile": "test/regressao.mjs"
+    }
+  ]
+}

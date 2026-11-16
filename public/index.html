@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F4F0E8">
+  <meta name="description" content="A tua oficina de programação. Aprende, pratica e constrói, ao teu ritmo e sem Internet.">
+  <title>Código em Prática · A tua oficina de programação</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar para o conteúdo</a>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">c/p</span><span>Código em Prática<small>ESCOLA DE PROGRAMAÇÃO · OFFLINE</small></span></a>
+    <nav aria-label="Navegação principal"><a href="#" class="home-link">A oficina</a><a href="#courses">Percursos</a><button class="text-button" id="data-button">O meu caderno</button></nav>
+    <span class="local-badge"><span aria-hidden="true">●</span> Tudo neste computador</span>
+  </header>
+  <main id="main" tabindex="-1"><p class="loading">A abrir o caderno…</p></main>
+  <footer><span>Código em Prática <span aria-hidden="true">/</span> Aprender é fazer.</span><span>Sem contas. Sem pressa. Sem Internet.</span></footer>
+  <dialog id="data-dialog" aria-labelledby="data-title"><form method="dialog"><button class="close" aria-label="Fechar">×</button></form><span class="eyebrow">O TEU CADERNO</span><h2 id="data-title">O trabalho fica contigo.</h2><p>Rascunhos, tentativas, testes curtos e conclusões ficam neste navegador, neste endereço. Exporta uma cópia para os guardar ou mudar de computador.</p><button class="primary" id="export">Exportar progresso</button><label class="file-label">Importar cópia <input id="import" type="file" accept="application/json,.json"></label><p id="data-message" role="status"></p><p class="muted">A importação substitui o caderno atual após confirmação. Mantém o mesmo endereço e porta ao voltar a abrir.</p></dialog>
+</body>
+</html>
