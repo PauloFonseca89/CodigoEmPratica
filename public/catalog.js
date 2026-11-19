@@ -11,25 +11,25 @@ export const catalog = [
     {id:'js-9',title:'Exame de autonomia',description:'Constrói uma aplicação e depois corrige um projeto desconhecido com teste. Inclui revisão humana.',lessons:['js-exame-construcao','js-exame-manutencao']}
   ]},
   {id:'java',number:'02',name:'Java',tag:'ESTRUTURA E ROBUSTEZ',description:'Modela problemas com tipos, objetos e testes. Constrói uma API com Spring Boot.',icon:'{ }',modules:[
-    {id:'java-1',title:'Do JDK aos métodos',planned:['Instalar JDK e executar javac/java','Tipos, expressões e controlo de fluxo','Métodos, retorno e depuração','Desafio: calculadora de portes']},
-    {id:'java-2',title:'Objetos e contratos',planned:['Classes, encapsulamento e invariantes','Composição, interfaces e polimorfismo','Herança e equals/hashCode','Desafio: domínio de biblioteca']},
-    {id:'java-3',title:'Coleções e falhas',planned:['List, Set, Map e generics','Exceções e recursos com try-with-resources','Streams e ficheiros','Desafio: importador de encomendas']},
-    {id:'java-4',title:'Construir com confiança',planned:['Maven e estrutura do projeto','JUnit: limites, erros e testes parametrizados','Depuração e refatoração','Desafio: reparar um projeto existente']},
-    {id:'java-5',title:'API com Spring Boot',planned:['Controladores, serviços e injeção de dependências','Validação, DTO e respostas de erro','Persistência, transações e testes de integração','Projeto final: API de reservas e revisão']}
+    {id:'java-1',title:'Do JDK aos métodos',description:'Compilação real, tipos, métodos, decisões e expedição.',lessons:['java-primeiro','java-fluxo','java-portes-desafio']},
+    {id:'java-2',title:'Objetos e contratos',description:'Identidade, referências, interfaces e catálogo de biblioteca.',lessons:['java-objetos','java-contratos','java-biblioteca']},
+    {id:'java-3',title:'Coleções e falhas',description:'Coleções, exceções, ficheiros e importador validado.',lessons:['java-colecoes','java-recursos','java-importador']},
+    {id:'java-4',title:'Construir com confiança',description:'Testes do aluno, depuração e manutenção com regressões.',lessons:['java-testes','java-manutencao']},
+    {id:'java-5',title:'API com Spring Boot',description:'Spring MVC real, JUnit, JDBC/H2 e inventário persistente.',lessons:['java-spring','java-api-desafio']}
   ]},
   {id:'sql',number:'03',name:'SQL',tag:'PERGUNTAS CERTAS, DADOS ÚTEIS',description:'Consulta dados reais, investiga resultados e aprende a desenhar bases de dados.',icon:'≡',modules:[
     {id:'sql-1',title:'Ler e resumir dados',description:'Uma pequena loja, perguntas concretas e uma base SQLite real.',lessons:['sql-select','sql-filtros','sql-grupos','sql-desafio']},
-    {id:'sql-2',title:'Relações sem surpresas',planned:['INNER JOIN e LEFT JOIN','Cardinalidade, NULL e vendas duplicadas','Subconsultas e EXISTS','CTE e consultas legíveis','Desafio: investigar relatório de vendas duplicadas']},
-    {id:'sql-3',title:'Análise com janelas',planned:['PARTITION BY, ROW_NUMBER e ranking','Acumulados, LAG e períodos','Desafio: retenção de clientes']},
-    {id:'sql-4',title:'Modelar e proteger dados',planned:['Entidades, chaves e normalização','Constraints, integridade e migrações','Transações, rollback e concorrência','Desafio: sistema de reservas sem duplicações']},
-    {id:'sql-5',title:'Desempenho e operação',planned:['Índices e custos de escrita','EXPLAIN QUERY PLAN','Backups, reposição e diagnóstico','Projeto final: otimizar uma base existente']}
+    {id:'sql-2',title:'Relações sem surpresas',description:'Cardinalidade, INNER/LEFT JOIN, EXISTS e CTE; distingue compra gratuita de ausência.',lessons:['sql-join','sql-left','sql-exists','sql-relacoes-desafio']},
+    {id:'sql-3',title:'Análise com janelas',description:'Ranking, acumulados e LAG; encontra a última compra elegível.',lessons:['sql-janelas','sql-acumulados','sql-janelas-desafio']},
+    {id:'sql-4',title:'Modelar e proteger dados',description:'Escrita descartável, integridade, transações e reservas idempotentes.',lessons:['sql-escrever','sql-transacoes','sql-modelacao-desafio']},
+    {id:'sql-5',title:'Desempenho e operação',description:'Índices, interpretação de planos e recuperação lógica; limites de operação real.',lessons:['sql-indices','sql-operacao-desafio']}
   ]},
   {id:'seguranca',number:'04',name:'Segurança informática',tag:'COMPREENDER PARA PROTEGER',description:'Investiga sistemas e falhas em laboratórios locais. Reproduz, corrige e volta a testar.',icon:'⌁',modules:[
-    {id:'seg-1',title:'Sistemas e redes',planned:['Linux: processos, permissões e registos','TCP/IP, DNS e portas','HTTP: pedidos, respostas e análise de tráfego','Laboratório: diagnosticar um serviço local']},
-    {id:'seg-2',title:'Identidade e acesso',planned:['Sessões, cookies e autenticação','Autorização e separação de papéis','Palavras-passe e gestão de segredos','Laboratório: corrigir acesso indevido a objetos']},
-    {id:'seg-3',title:'Vulnerabilidades web',planned:['Injeção SQL e queries parametrizadas','XSS, encoding e CSP','CSRF, validação e limites de confiança','Laboratório: reproduzir, corrigir e testar uma loja vulnerável']},
-    {id:'seg-4',title:'Tráfego e engenharia reversa',planned:['Ler capturas HTTP locais','Formatos de ficheiro e análise estática introdutória','Observar comportamento num ambiente isolado','Laboratório: explicar um binário didático']},
-    {id:'seg-5',title:'Investigar incidentes',planned:['Linha temporal e preservação de evidência','Correlacionar registos e formular hipóteses','Contenção, recuperação e reteste','Projeto final: relatório de incidente reproduzível']}
+    {id:'seg-1',title:'Sistemas e redes',description:'Permissões Linux reais e diagnóstico local de IP/HTTP.',lessons:['seg-permissoes','seg-redes']},
+    {id:'seg-2',title:'Identidade e acesso',description:'Sessão, expiração, autorização por objeto e correção de políticas.',lessons:['seg-identidade','seg-acesso-desafio']},
+    {id:'seg-3',title:'Vulnerabilidades web',description:'SQLite real, parâmetros, encoding HTML e prova anti-CSRF.',lessons:['seg-injecao','seg-web-desafio']},
+    {id:'seg-4',title:'Tráfego e engenharia reversa',description:'Registos sintéticos e análise estática de um formato binário.',lessons:['seg-trafego','seg-formatos']},
+    {id:'seg-5',title:'Investigar incidentes',description:'Hash, linha temporal, evidência e contenção focada.',lessons:['seg-evidencia','seg-incidente-desafio']}
   ]}
 ];
 // Estado da revisão pedagógica, separado da disponibilidade das aulas existentes.

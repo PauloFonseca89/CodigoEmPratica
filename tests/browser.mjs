@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import {createServer} from '../server.mjs';
 import {lessons as js} from '../public/content/all-javascript.js';
 import {lessons as sql} from '../public/content/sql.js';
+import {lessons as javaLessons} from '../public/content/java.js';
+import {lessons as securityLessons} from '../public/content/security.js';
 
 // QA sem pacotes: Chrome DevTools Protocol e WebSocket nativo do Node 24.
 // O perfil de teste é novo e nunca toca no perfil habitual do utilizador.
@@ -61,7 +63,7 @@ async function startBrowser(){
 }
 async function evaluate(expression){const r=await client.send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
 async function navigate(hash=''){const navigation=await client.send('Page.navigate',{url:origin+'/'+hash});if(navigation.loaderId)await until(()=>loadedDocuments.has(navigation.loaderId),'carregamento do documento');await until(()=>evaluate(`location.href===${JSON.stringify(origin+'/'+hash)} && !!document.querySelector('.dashboard, .course-page, #editor')`),'página');}
-async function lesson(id){await evaluate(`location.hash=${JSON.stringify('#lesson/'+id)}`);await until(()=>evaluate(`document.querySelector('#editor') && document.querySelector('h1').textContent===${JSON.stringify([...js,...sql].find(l=>l.id===id).title)}`),'aula '+id);}
+async function lesson(id){await evaluate(`location.hash=${JSON.stringify('#lesson/'+id)}`);await until(()=>evaluate(`document.querySelector('#editor') && document.querySelector('h1').textContent===${JSON.stringify([...js,...sql,...javaLessons,...securityLessons].find(l=>l.id===id).title)}`),'aula '+id);}
 async function setCode(code){await evaluate(`{ const e=document.querySelector('#editor');e.value=${JSON.stringify(code)};e.dispatchEvent(new Event('input',{bubbles:true})); }`);}
 async function setSubmission(code,task){
   if(!task?.files)return setCode(code);
@@ -146,7 +148,7 @@ try{
   await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   assert.equal(await evaluate('document.querySelector("#toggle-index").getAttribute("aria-expanded")'),'true');
   passed('Teclado: recolher índice e redimensionar painéis');
-  for(const l of [...js,...sql]){
+  for(const l of [...js,...sql,...javaLessons,...securityLessons]){
     if(l.id!=='js-ola')await lesson(l.id);
     for(const a of ['guided','solo']){
       await click(`[data-activity="${a}"]`);

@@ -1,0 +1,1 @@
+-- Escreve a consulta que cumpre o contrato.

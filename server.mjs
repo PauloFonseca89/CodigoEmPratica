@@ -8,6 +8,9 @@ import { summarize } from './public/evaluator.js';
 import { grade } from './runtime/grade.mjs';
 import { lessons as advancedLessons } from './public/content/advanced.js';
 import { projectArchive } from './runtime/archive.mjs';
+import {lessons as javaLessons} from './public/content/java.js';
+import {lessons as securityLessons} from './public/content/security.js';
+const executableLessons=[...advancedLessons,...javaLessons,...securityLessons];
 const root=path.resolve(fileURLToPath(new URL('./public/',import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'};
 export function runSQL(code,cases,ordered=true){return new Promise(resolve=>{
@@ -44,7 +47,7 @@ export function createServer(){
       let body='';try{
         for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>1000000){res.writeHead(413).end();return;}}
         const {lessonId,activity,mode,code}=JSON.parse(body);
-        const lesson=advancedLessons.find(l=>l.id===lessonId),task=lesson?.[activity];
+        const lesson=executableLessons.find(l=>l.id===lessonId),task=lesson?.[activity];
         if(!lesson||!['guided','solo'].includes(activity)||!['run','submit'].includes(mode)||typeof code!=='string'||code.length>300000||!task.runtime){res.writeHead(400).end();return;}
         sqlRunning++;let result;
         try{result=await grade(code,task,mode,'http://'+host);}finally{sqlRunning--;}
@@ -58,10 +61,11 @@ export function createServer(){
       let body='';
       try{
         for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>60000){res.writeHead(413).end();return;}}
-        const {lessonId,activity,mode,code}=JSON.parse(body);
+        const {lessonId,activity,mode,code,practice=false}=JSON.parse(body);
         const lesson=sqlLessons.find(l=>l.id===lessonId);const task=lesson?.[activity];
         if(!lesson||!['guided','solo'].includes(activity)||!['run','submit'].includes(mode)||typeof code!=='string'||code.length>50000){res.writeHead(400).end();return;}
-        const cases=task.cases.filter(t=>mode==='submit'||!t.extra);
+        if(typeof practice!=='boolean'){res.writeHead(400).end();return;}
+        const cases=mode==='run'&&practice&&task.practiceCases?task.practiceCases:task.cases.filter(t=>mode==='submit'||!t.extra);
         sqlRunning++;
         let outputs;try{outputs=await runSQL(code,cases,task.ordered);}finally{sqlRunning--;}
         const result=summarize(cases,outputs);res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(result));

@@ -8,6 +8,8 @@ import {fresh,complete,available,record,validate,save,load} from '../public/prog
 import {catalog,allLessonIds} from '../public/catalog.js';
 import {runSQL,createServer} from '../server.mjs';
 import {grade} from '../runtime/grade.mjs';
+import {lessons as javaLessons} from '../public/content/java.js';
+import {lessons as securityLessons} from '../public/content/security.js';
 let gradeServer,gradeOrigin;
 before(async()=>{gradeServer=createServer();await new Promise(r=>gradeServer.listen(0,'127.0.0.1',r));gradeOrigin=`http://127.0.0.1:${gradeServer.address().port}`;});
 after(async()=>{await new Promise(r=>gradeServer.close(r));});
@@ -39,9 +41,10 @@ for(const lesson of sql){for(const a of ['guided','solo']){const task=lesson[a];
   const result=summarize(task.cases,await runSQL(task.mutant,task.cases));assert.equal(result.status,'incorrect',JSON.stringify(result));
 });}}
 test('catálogo só anuncia aulas que existem; cada módulo termina num desafio',()=>{
-  assert.deepEqual(new Set(allLessonIds),new Set([...js,...sql].map(l=>l.id)));
-  for(const m of catalog.flatMap(c=>c.modules).filter(m=>m.lessons)){const last=[...js,...sql].find(l=>l.id===m.lessons.at(-1));assert.equal(last.challenge,true);}
-  for(const l of [...js,...sql]){assert.ok(l.objective&&l.example&&l.paragraphs.length>=3);assert.ok(l.quiz.options[l.quiz.answer]);for(const a of ['guided','solo'])assert.ok(l[a].cases.some(c=>c.extra));}
+  const all=[...js,...sql,...javaLessons,...securityLessons];
+  assert.deepEqual(new Set(allLessonIds),new Set(all.map(l=>l.id)));
+  for(const m of catalog.flatMap(c=>c.modules).filter(m=>m.lessons)){const last=all.find(l=>l.id===m.lessons.at(-1));assert.equal(last.challenge,true);}
+  for(const l of all){assert.ok(l.objective&&l.example&&l.paragraphs.length>=3);assert.ok(l.quiz.options[l.quiz.answer]);for(const a of ['guided','solo'])assert.ok(l[a].cases.some(c=>c.extra));}
 });
 test('classifica sintaxe, execução, retorno incorreto e mutação',async()=>{
   const t={input:[[1,2]],expected:[1,2]};

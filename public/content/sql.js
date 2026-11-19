@@ -1,3 +1,4 @@
+import {lessons as advanced} from './sql-advanced.js';
 const c=(expected,label,extra=false,seed='normal')=>({input:[],expected,label,extra,seed});
 const task=(title,prompt,starter,reference,alternative,mutant,cases,hints,ordered=true)=>({title,prompt,starter,reference,alternative,mutant,cases,hints,ordered});
 export const schema=`clientes(id INTEGER PRIMARY KEY, nome TEXT, cidade TEXT)
@@ -56,3 +57,15 @@ for(const [i,lesson] of lessons.entries()){
     for(const test of lesson[activity].cases){test.columns=columns[i][j];test.ordered=lesson[activity].ordered;}
   }
 }
+lessons.push(...advanced);
+for(const lesson of lessons){
+  for(const activity of ['guided','solo']){
+    const task=lesson[activity];task.assessmentVersion=1;
+    task.practiceCases=task.cases.filter(c=>c.extra).map(c=>({...c,extra:false,label:'Prática adicional · '+c.label}));
+    task.solutionNotes||=['A consulta seleciona as colunas pedidas, na ordem do contrato.','O filtro e o agrupamento exprimem a regra; os valores do exemplo não são fixados na resposta.'];
+    for(const test of task.cases)test.failureHint='Confirma as colunas e a ordenação; conta as linhas à mão para esta base e revê o limite ou a ausência descrita no caso.';
+  }
+}
+lessons[0].paragraphs.push('A vírgula separa colunas na lista SELECT; o ponto e vírgula termina a instrução. -- começa um comentário até ao fim da linha. SQL não é JavaScript: a igualdade escreve-se =, não ===. AS dá um nome de saída a uma coluna ou expressão. Não precisas de JavaScript para fazer este percurso.');
+lessons[1].paragraphs.push('As comparações > e < excluem a igualdade; >= e <= incluem-na. AND exige ambas as condições, OR aceita pelo menos uma e NOT nega uma condição conhecida. Usa parênteses quando misturas AND e OR para escrever a intenção. Uma comparação com NULL produz desconhecido; WHERE só conserva verdadeiro. Prevê o resultado para NULL, texto vazio e cidade conhecida antes de executar.');
+lessons[2].paragraphs.push('AS quantidade dá ao resultado de COUNT(*) o nome quantidade; não altera a tabela. Na execução lógica, FROM escolhe linhas, WHERE filtra, GROUP BY reúne, HAVING seleciona grupos, SELECT calcula as colunas e ORDER BY apresenta. COUNT(*) no vazio dá 0, SUM dá NULL; sem GROUP BY há uma linha de resumo, com GROUP BY não há grupos.');

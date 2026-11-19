@@ -195,5 +195,145 @@ export const lessonMeta={
   "sql-desafio": {
     "title": "Desafio · fechar o dia da loja",
     "source": "sql.js"
+  },
+  "sql-join": {
+    "title": "Relacionar sem multiplicar por engano",
+    "source": "sql.js"
+  },
+  "sql-left": {
+    "title": "Conservar quem ainda não comprou",
+    "source": "sql.js"
+  },
+  "sql-exists": {
+    "title": "Perguntas de existência e CTE",
+    "source": "sql.js"
+  },
+  "sql-relacoes-desafio": {
+    "title": "Desafio · investigar clientes sem receita",
+    "source": "sql.js"
+  },
+  "sql-janelas": {
+    "title": "Classificar sem colapsar linhas",
+    "source": "sql.js"
+  },
+  "sql-acumulados": {
+    "title": "Acumulados e intervalos da janela",
+    "source": "sql.js"
+  },
+  "sql-janelas-desafio": {
+    "title": "Desafio · a última compra de cada cliente",
+    "source": "sql.js"
+  },
+  "sql-escrever": {
+    "title": "Escrever com limites e contratos",
+    "source": "sql.js"
+  },
+  "sql-transacoes": {
+    "title": "Transações: confirmar ou desfazer",
+    "source": "sql.js"
+  },
+  "sql-modelacao-desafio": {
+    "title": "Desafio · reservas sem duplicações",
+    "source": "sql.js"
+  },
+  "sql-indices": {
+    "title": "Índices e planos de execução",
+    "source": "sql.js"
+  },
+  "sql-operacao-desafio": {
+    "title": "Desafio · recuperar uma alteração indevida",
+    "source": "sql.js"
+  },
+  "java-primeiro": {
+    "title": "Do ficheiro ao primeiro método",
+    "source": "java.js"
+  },
+  "java-fluxo": {
+    "title": "Tipos, condições e limites",
+    "source": "java.js"
+  },
+  "java-portes-desafio": {
+    "title": "Desafio · calculadora de expedição",
+    "source": "java.js"
+  },
+  "java-objetos": {
+    "title": "Objetos, identidade e invariantes",
+    "source": "java.js"
+  },
+  "java-contratos": {
+    "title": "Interfaces e composição",
+    "source": "java.js"
+  },
+  "java-biblioteca": {
+    "title": "Desafio · catálogo de biblioteca",
+    "source": "java.js"
+  },
+  "java-colecoes": {
+    "title": "Coleções e generics",
+    "source": "java.js"
+  },
+  "java-recursos": {
+    "title": "Exceções, ficheiros e recursos",
+    "source": "java.js"
+  },
+  "java-importador": {
+    "title": "Desafio · importar encomendas",
+    "source": "java.js"
+  },
+  "java-testes": {
+    "title": "Testes que detetam regressões",
+    "source": "java.js"
+  },
+  "java-manutencao": {
+    "title": "Desafio · reparar sem reescrever o projeto",
+    "source": "java.js"
+  },
+  "java-spring": {
+    "title": "Spring Boot: controladores e DTO",
+    "source": "java.js"
+  },
+  "java-api-desafio": {
+    "title": "Desafio final · API de inventário persistente",
+    "source": "java.js"
+  },
+  "seg-permissoes": {
+    "title": "Linux: permissões e evidência",
+    "source": "security.js"
+  },
+  "seg-redes": {
+    "title": "Desafio · diagnosticar pedidos e redes",
+    "source": "security.js"
+  },
+  "seg-identidade": {
+    "title": "Sessão não é autorização",
+    "source": "security.js"
+  },
+  "seg-acesso-desafio": {
+    "title": "Desafio · acesso indevido a documentos",
+    "source": "security.js"
+  },
+  "seg-injecao": {
+    "title": "Injeção SQL e parâmetros",
+    "source": "security.js"
+  },
+  "seg-web-desafio": {
+    "title": "Desafio · texto literal e pedidos autenticados",
+    "source": "security.js"
+  },
+  "seg-trafego": {
+    "title": "Tráfego e registos locais",
+    "source": "security.js"
+  },
+  "seg-formatos": {
+    "title": "Desafio · investigar um formato binário",
+    "source": "security.js"
+  },
+  "seg-evidencia": {
+    "title": "Integridade e linha temporal",
+    "source": "security.js"
+  },
+  "seg-incidente-desafio": {
+    "title": "Desafio final · conter e voltar a testar",
+    "source": "security.js"
   }
 };

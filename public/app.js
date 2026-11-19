@@ -67,7 +67,7 @@ function setupEditor(task,key){
     const tools=document.createElement('div');tools.className='project-tools';
     const download=document.createElement('button');download.className='secondary';download.textContent='Exportar ficheiros JSON';download.onclick=()=>{storeEditor();const url=URL.createObjectURL(new Blob([submissionCode()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=activeLesson.id+'-ficheiros.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
     const label=document.createElement('label');label.textContent='Importar ficheiros JSON';label.className='file-label';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const file=input.files[0];if(!file)return;if(file.size>600000)throw Error('Projeto demasiado grande.');const next=unpackFiles(await file.text(),task);if(!confirm('Substituir os ficheiros deste exercício pelos do projeto importado?'))return;draftFiles=next;editor.value=draftFiles[selectedFile];storeEditor();}catch(error){alert(error.message);}finally{input.value='';}};label.append(input);tools.append(download,label);document.querySelector('#assignment').append(tools);
-  }else{editor.value=state.drafts[key]??task.starter;document.querySelector('.editor-title .mono').textContent=activeLesson.language==='sql'?'consulta.sql':task.runtime==='node'?'main.mjs':'oficina.js';}
+  }else{editor.value=state.drafts[key]??task.starter;document.querySelector('.editor-title .mono').textContent=activeLesson.language==='sql'?'consulta.sql':activeLesson.language==='java'?'Solucao.java':task.engine==='shell'?'solucao.sh':task.engine==='python'?'solucao.py':task.runtime==='node'?'main.mjs':'oficina.js';}
   if(activeLesson.project){const p=document.createElement('p');p.className='project-download';p.innerHTML=`<a class="button secondary" href="/api/projetos/${escape(activeLesson.project)}.zip">↓ Projeto inicial para VS Code (ZIP)</a><br><small>Inclui README, critérios, testes e comandos. Usa npm run entregar no projeto para importar os ficheiros alterados aqui.</small>`;document.querySelector('#assignment').append(p);}
 }
 function updateActivityState(){for(const a of ['guided','solo'])document.querySelector('.'+a+'-state').textContent=state.passed[activeLesson.id+':'+a]?'✓':'';document.querySelector('#completion').outerHTML=completionHTML(activeLesson);}
@@ -109,7 +109,7 @@ async function run(mode){
   let result;
   try{
     if(lesson.language==='sql'||task.runtime){
-      const response=await fetch(lesson.language==='sql'?'/api/sql':'/api/javascript',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lessonId:lesson.id,activity:a,mode,code}),signal:controller.signal});
+      const response=await fetch(lesson.language==='sql'?'/api/sql':'/api/javascript',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lessonId:lesson.id,activity:a,mode,code,practice:practice.has(key)}),signal:controller.signal});
       const data=await response.json();
       if(!response.ok)throw Error(data.message||'O servidor local não respondeu.');
       result=data;

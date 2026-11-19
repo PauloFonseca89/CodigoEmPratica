@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node ../../scripts/check-course-project.mjs seg-incidente-desafio solucao.py"
+  }
+}
