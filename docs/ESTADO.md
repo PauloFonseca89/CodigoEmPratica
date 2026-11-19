@@ -1,6 +1,89 @@
-# Estado da sessão · 16 de novembro de 2026
+# Estado da sessão · 19 de novembro de 2026
 
-## JavaScript concluído na implementação
+## Revisão pedagógica para autonomia · módulos 1 e 2
+
+O pedido atual substitui a prioridade de avançar para SQL: aprofundar JavaScript
+para principiantes e avaliar transferência e autonomia. A edição anterior estava
+funcional até ao exame, mas essa validação não demonstrava, por si só, autonomia
+júnior. A auditoria completa e o mapa de explicação/prática/avaliação estão em
+[AUDITORIA-JAVASCRIPT.md](AUDITORIA-JAVASCRIPT.md).
+
+Implementado nesta sessão:
+
+- Módulo 1 completo com 6 aulas: novas conversão/igualdade e testes/depuração,
+  antes do desafio de desconto. Módulo 2 completo com 5 aulas: nova aula de
+  referências/cópias com regressão de mutação, antes do relatório de encomendas.
+- Explicações dos símbolos, funções, ramos, ciclos, callbacks, métodos de texto,
+  objetos e referências antes dos exercícios; exemplos comentados, rastreios,
+  erros frequentes, dicas graduais e resoluções mais legíveis.
+- Testes escritos pelo aluno já nos primeiros módulos: aceitam implementações
+  corretas diferentes e rejeitam bugs específicos, incluindo só nas fronteiras.
+- Prática adicional com outros dados ou implementações nos exercícios de funções
+  iniciais, sem alterar o rascunho nem aprovar pela ação Executar. As mensagens
+  literais da primeira aula conservam os contratos de texto fixo.
+- Contratos antigos e progresso v1 conservados; novas aulas têm identificadores
+  próprios. As tentativas novas registam versão de avaliação. Aulas já aprovadas
+  podem ser reabertas; o avanço novo exige concluir também as novas aulas.
+- Índice/ferramentas regenerados com prepare:content, preservando ficheiros
+  editáveis dos projetos. Total atual: **45 aulas JavaScript, 90 exercícios,
+  45 testes curtos e 9 módulos**; SQL mantém 4 aulas.
+
+Validação desta revisão: `npm test` passou **115 testes**; o fluxo de navegador
+passou **66 verificações**, incluindo importação real de caderno anterior,
+reabertura de aula já aprovada com o rascunho conservado e bloqueio das novas
+aulas enquanto faltam pré-requisitos. Os **7 projetos** passaram em cópias
+independentes, incluindo HTTP e persistência após reinício. A execução dentro
+da sandbox voltou a ter tempos limite CDP; a bateria completa passou fora dela,
+com perfis descartáveis. Sintaxe e git diff --check sem erros.
+
+Evidência atual: `.local/qa/report.json`, imagens desktop/390 px e
+`.local/project-checks/report.json`, todos fora do Git. O catálogo marca a revisão
+pedagógica dos módulos 1–2 como revista e a dos módulos 3–9 como planeada,
+separadamente da disponibilidade das aulas existentes.
+
+Limites: breakpoints, commits e explicações continuam a exigir demonstração e
+revisão humana; não foram atribuídas aprovações humanas automáticas. Os módulos
+3–9 continuam utilizáveis, mas ainda têm as lacunas específicas do mapa, incluindo
+observação de this/bind, event loop, cancelamento, streams e cobertura de contratos.
+O exame B ainda tem dois bugs e não a funcionalidade nova pedida; o exame A ainda
+não recebe os testes próprios como parte obrigatória da entrega automática.
+
+**Próxima tarefa concreta:** rever o módulo 3 inteiro, com diagnóstico de estado
+global/por instância e transferência de coleções, closures e métodos num desafio
+novo de reservas, sem reaproveitar a aprovação de um contrato com outro significado.
+Depois, aprofundar o módulo 4. Não iniciar SQL antes desta revisão de JavaScript.
+
+## Histórico · revalidação anterior do fecho funcional
+
+O pedido desta sessão deu prioridade a terminar JavaScript. A leitura do
+currículo e do catálogo confirmou que não há aulas JavaScript planeadas por
+implementar nesta edição. Foi repetida a validação completa, sem alterar os
+materiais, os projetos iniciais ou o progresso do aluno:
+
+- `npm test`: 107 testes passaram, zero falhas, cancelamentos ou testes ignorados.
+- `npm run test:browser`: 59 verificações passaram, incluindo as 42 aulas
+  JavaScript, as duas partes do exame, as 4 aulas SQL existentes, desbloqueios,
+  reabertura, exportação/importação e funcionamento sem Internet externa.
+- `npm run test:projects`: os sete projetos passaram em cópias independentes;
+  iniciais falham, referências passam, entregas coincidem e as APIs conservam
+  dados depois de reiniciar. Os projetos originais foram preservados.
+
+A primeira execução dentro da sandbox falhou por tempos limite CDP/DOM.
+As três baterias passaram ao repetir fora da sandbox, com autorização e
+perfis descartáveis. Não foi necessário alterar os limites dos executores.
+O Node instalado observado nesta sessão é **26.13.0**, usado também pelo
+executor restrito; `.local/runtime/node.exe` não está presente. As notas de
+26.13.1/Node 24 abaixo descrevem a preparação da sessão anterior. Não foi
+necessário descarregar um runtime para esta revalidação.
+
+Evidência atual: `.local/qa/report.json` e
+`.local/project-checks/report.json`. Mantêm-se as limitações de isolamento e
+revisão humana descritas abaixo. JavaScript fica confirmado como concluído
+na implementação e validação desta edição; o próximo trabalho curricular é
+SQL — Relações sem surpresas, sem iniciar esse percurso nesta sessão dedicada
+ao fecho de JavaScript.
+
+## Histórico · JavaScript concluído na implementação anterior
 
 O percurso JavaScript tem **9 módulos, 42 aulas, 84 exercícios obrigatórios,
 42 testes curtos e exame final em duas partes**. Cada módulo tem desafio,
@@ -104,7 +187,7 @@ Não há realce de sintaxe/autocomplete nem auditoria completa com leitor de ecr
 ou matriz de todos os navegadores. São limites de ferramenta/QA, não módulos
 JavaScript em falta. Não foi publicado um site ou criado um serviço externo.
 
-## Próximo percurso
+## Plano anterior, substituído pela revisão pedagógica acima
 
 JavaScript não tem capítulos planeados por implementar nesta edição.
 SQL mantém 1 módulo disponível (4 aulas), faltando relações/JOIN/CTE, janelas,

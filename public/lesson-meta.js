@@ -8,8 +8,16 @@ export const lessonMeta={
     "title": "Valores, tipos e contas",
     "source": "javascript.js"
   },
+  "js-conversoes": {
+    "title": "Converter e comparar com intenção",
+    "source": "javascript.js"
+  },
   "js-funcoes": {
     "title": "Funções e decisões",
+    "source": "javascript.js"
+  },
+  "js-testes-iniciais": {
+    "title": "Testar, observar e corrigir",
     "source": "javascript.js"
   },
   "js-desconto": {
@@ -26,6 +34,10 @@ export const lessonMeta={
   },
   "js-objetos": {
     "title": "Dar nomes aos dados",
+    "source": "javascript.js"
+  },
+  "js-referencias": {
+    "title": "Referências, cópias e refatoração",
     "source": "javascript.js"
   },
   "js-encomendas": {

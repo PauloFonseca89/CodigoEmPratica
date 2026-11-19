@@ -24,10 +24,13 @@ for(const lesson of js){
       for(const source of [task.reference,task.alternative]){
         const result=await evaluateTask(task,source);
         assert.equal(result.status,'passed',JSON.stringify(result));
+        if(task.practiceCases){const outputs=[];for(const c of task.practiceCases)outputs.push(await executeCase(source,task.entry,c));assert.equal(summarize(task.practiceCases,outputs).status,'passed',JSON.stringify(outputs));}
       }
-      const result=await evaluateTask(task,task.mutant);
+      for(const source of [task.mutant,...(task.mutants||[])]){
+      const result=await evaluateTask(task,source);
       assert.notEqual(result.status,'passed',JSON.stringify(result));
       assert.ok(result.results.some(r=>['incorrect','runtime'].includes(r.status)),'O erro comum deve falhar por comportamento ou falha não tratada, nunca por indisponibilidade do ambiente.');
+      }
     });
   }
 }
@@ -57,12 +60,35 @@ test('um ciclo infinito é terminado fora da thread principal',async()=>{
 test('progressão exige ambos os exercícios, submissão e teste curto; módulos incluem desafio',()=>{
   const s=fresh();assert.ok(available(s,'js-ola'));assert.ok(!available(s,'js-valores'));assert.ok(available(s,'sql-select'));assert.ok(!available(s,'js-ciclos'));
   record(s,'js-ola','guided','run',{status:'passed',passed:1,total:1},'código');assert.ok(!s.passed['js-ola:guided']);
-  for(const id of ['js-ola','js-valores','js-funcoes','js-desconto']){
+  for(const id of catalog[0].modules[0].lessons){
     assert.ok(available(s,id));for(const a of ['guided','solo'])record(s,id,a,'submit',{status:'passed',passed:2,total:2},'código');
     assert.ok(!complete(s,id));s.quizzes[id]=true;assert.ok(complete(s,id));
     if(id!=='js-desconto')assert.ok(!available(s,'js-ciclos'));
   }
   assert.ok(available(s,'js-ciclos'));assert.ok(available(s,'js-ola'));
+});
+test('atualização curricular conserva caderno v1 e exige só as novas aulas em falta',()=>{
+  const old=fresh();
+  for(const id of ['js-ola','js-valores','js-funcoes','js-desconto','js-ciclos','js-arrays','js-objetos','js-encomendas']){
+    old.passed[id+':guided']=true;old.passed[id+':solo']=true;old.quizzes[id]=true;
+    old.drafts[id+':solo']='// trabalho anterior de '+id;
+  }
+  old.attempts=[{id:'js-desconto',activity:'solo',mode:'submit',status:'passed',at:'2026-11-16',passed:6,total:6,code:'// versão anterior'}];
+  const restored=validate(JSON.parse(JSON.stringify(old)));assert.deepEqual(restored,old);
+  assert.ok(complete(restored,'js-encomendas'));assert.ok(available(restored,'js-encomendas'),'Uma aula aprovada continua acessível para rever o trabalho.');assert.ok(available(restored,'js-conversoes'));assert.ok(!available(restored,'js-testes-iniciais'));assert.ok(!available(restored,'js-set'),'Trabalho novo exige todas as aulas anteriores, incluindo as acrescentadas.');
+  record(restored,'js-conversoes','guided','submit',{status:'passed',passed:7,total:7},'// nova tentativa',1);
+  assert.equal(validate(restored).attempts.at(-1).assessmentVersion,1);
+  assert.equal(restored.drafts['js-encomendas:solo'],old.drafts['js-encomendas:solo']);
+  assert.throws(()=>validate({...restored,attempts:[{...restored.attempts.at(-1),assessmentVersion:0}]}));
+});
+test('testes do aluno precisam aceitar código correto e rejeitar cada bug; feedback aponta a lacuna',async()=>{
+  const task=js.find(l=>l.id==='js-testes-iniciais').solo;
+  for(const source of ['function verificar(f){}','function verificar(f){throw new Error("sempre");}']){
+    const result=await evaluateTask(task,source);assert.equal(result.status,'incorrect');assert.match(result.results[0].message,/campo false/);
+  }
+  // Um teste que só verifica abaixo/acima deixa escapar exatamente o limiar.
+  const result=await evaluateTask(task,task.mutant);assert.equal(result.results[0].actual.limiteExcluido,false);
+  assert.equal(result.results[0].actual.sempreGratis,true);assert.equal(result.results[0].actual.semprePago,true);
 });
 test('exportação, importação, rascunhos e reabertura sem objetos partilhados',()=>{
   const s=fresh();s.drafts['js-ola:guided']='console.log("rascunho");';record(s,'js-ola','solo','submit',{status:'incorrect',passed:0,total:2},'tentativa');s.quizzes['js-ola']=true;

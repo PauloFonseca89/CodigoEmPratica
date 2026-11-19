@@ -1,7 +1,7 @@
 export const catalog = [
   {id:'javascript', number:'01', name:'JavaScript', tag:'O TEU PRIMEIRO PERCURSO', description:'Da primeira linha de código a aplicações para a web. Aprende a pensar, construir e corrigir.', icon:'JS', modules:[
-    {id:'js-1',title:'Primeiras ferramentas',description:'Ambiente, valores, funções e decisões. Corrige o teu primeiro ticket.',lessons:['js-ola','js-valores','js-funcoes','js-desconto']},
-    {id:'js-2',title:'Trabalhar com dados',description:'Ciclos, arrays e objetos para transformar pedidos reais em resultados.',lessons:['js-ciclos','js-arrays','js-objetos','js-encomendas']},
+    {id:'js-1',title:'Primeiras ferramentas',description:'Valores, conversão, igualdade, funções, decisões e testes teus. Corrige o teu primeiro ticket.',lessons:['js-ola','js-valores','js-conversoes','js-funcoes','js-testes-iniciais','js-desconto']},
+    {id:'js-2',title:'Trabalhar com dados',description:'Ciclos, callbacks, arrays, objetos e cópias. Protege os dados com testes e entrega um relatório.',lessons:['js-ciclos','js-arrays','js-objetos','js-referencias','js-encomendas']},
     {id:'js-3',title:'Funções e estruturas',description:'Map, Set, closures e objetos com comportamento.',lessons:['js-set','js-map','js-closure','js-this']},
     {id:'js-4',title:'Módulos e ferramentas',description:'Coerção, referências, protótipos, módulos ES reais, npm e Git. Organiza uma faturação.',lessons:['js-coercao','js-scope','js-prototipos','js-modulos','js-npm','js-git','js-modulos-desafio']},
     {id:'js-5',title:'Interfaces que funcionam',description:'HTML/CSS, DOM nativo, eventos, formulários e estado. Constrói um gestor de tarefas.',lessons:['js-html-css','js-dom','js-eventos','js-formularios','js-estado','js-tarefas']},
@@ -32,6 +32,10 @@ export const catalog = [
     {id:'seg-5',title:'Investigar incidentes',planned:['Linha temporal e preservação de evidência','Correlacionar registos e formular hipóteses','Contenção, recuperação e reteste','Projeto final: relatório de incidente reproduzível']}
   ]}
 ];
+// Estado da revisão pedagógica, separado da disponibilidade das aulas existentes.
+for(const module of catalog[0].modules){
+  module.autonomyReview=['js-1','js-2'].includes(module.id)?'revisto':'planeado';
+}
 export const allLessonIds = catalog.flatMap(c=>c.modules.flatMap(m=>m.lessons||[]));
 export const findModule = id => catalog.flatMap(c=>c.modules).find(m=>m.id===id);
 export const courseFor = lessonId => catalog.find(c=>c.modules.some(m=>m.lessons?.includes(lessonId)));

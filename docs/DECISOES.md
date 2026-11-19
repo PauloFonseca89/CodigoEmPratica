@@ -82,6 +82,13 @@ quando a ordem não faz parte do contrato. Não compara texto da consulta.
 
 ## Correção por comportamento
 
+As aulas iniciais de testes usam `kind: assertions` no Worker opaco. A função
+verificar entregue pelo aluno recebe fixtures de funções corretas/defeituosas
+da escola; deve aceitar as corretas e lançar nas defeituosas. A compilação e
+as chamadas ficam dentro do Worker, com os mesmos limites e recusas; a interface
+só apresenta os campos de resultado. O treino adicional altera apenas os casos
+de Executar; não substitui os casos de Submeter nem concede aprovação.
+
 Cada exercício tem contrato, referência, alternativa e erro comum. Casos normais,
 fronteiras e erros previstos são testados. Uma exceção prevista pelo contrato
 pode ser a resposta correta; uma exceção não tratada é apresentada como erro de
@@ -114,6 +121,12 @@ sem preencher os projetos iniciais do aluno com soluções.
 ## Persistência e interface
 
 O formato codigo-em-pratica:v1 mantém compatibilidade com o caderno anterior.
+Novas tentativas incluem assessmentVersion (inteiro positivo); as anteriores
+sem esse campo continuam válidas. Não foram alterados os contratos antigos
+nesta revisão. Aulas novas têm identificadores novos. Aprovações e rascunhos
+anteriores são conservados; uma aula aprovada pode ser reaberta mesmo que haja
+novas aulas em falta antes dela. Trabalho ainda não aprovado exige a sequência
+atual completa. Ver AUDITORIA-JAVASCRIPT.md para a política e pendências.
 Rascunhos são separados por aula/atividade; projetos conservam todos os ficheiros.
 Guardam-se até 100 tentativas recentes, com código, data, modo e resumo. O limite
 do histórico não apaga conclusões nem rascunhos.

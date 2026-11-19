@@ -7,7 +7,9 @@ Internet, incluindo os exercícios, os testes e o progresso.
 
 **O percurso de JavaScript está implementado do início ao exame final:**
 
-- 9 módulos, 42 aulas, 84 exercícios obrigatórios e 42 testes curtos.
+- 9 módulos, 45 aulas, 90 exercícios obrigatórios e 45 testes curtos.
+- Módulos 1 e 2 aprofundados para principiantes: conversão/igualdade, testes
+  escritos pelo aluno, breakpoints, referências e prática com outros dados.
 - Valores, coerção, funções, coleções, scope, closures, this, protótipos e classes.
 - Módulos ES reais, npm, Git, HTML/CSS, DOM nativo, eventos e acessibilidade.
 - Promises, event loop, HTTP/fetch, limites, repetição e respostas fora de ordem.
@@ -23,7 +25,10 @@ a revisão humana de legibilidade, testes do aluno, commits e decisões.
 
 SQL mantém o primeiro módulo com 4 aulas e SQLite real. Os restantes módulos SQL,
 Java e segurança informática continuam identificados como **planeados**. Esta
-entrega conclui o JavaScript; não apresenta os outros percursos como completos.
+edição tem JavaScript executável até ao exame. A revisão pedagógica para
+demonstrar autonomia júnior está concluída nos módulos 1 e 2 e continua nos
+restantes. Ver o [mapa de competências e lacunas](docs/AUDITORIA-JAVASCRIPT.md).
+Passar automaticamente não substitui revisão humana nem certifica autonomia.
 
 ## Arranque no Windows
 
@@ -73,6 +78,10 @@ anterior e importa-o no novo.
    descritos pelo contrato. Há feedback de entrada, expectativa e resultado.
 4. A aula seguinte abre depois das duas submissões aprovadas e do teste curto.
    O módulo seguinte exige também o desafio anterior. Podes repetir tudo.
+   Nos módulos 1 e 2, **Experimentar outros dados** alterna a prática de Executar
+   sem apagar o código. Submeter mantém a avaliação completa. As aulas novas
+   exigem conclusão própria; as aprovações e os rascunhos antigos são preservados
+   e as aulas já concluídas continuam acessíveis para revisão.
 5. Nos projetos, alterna os ficheiros no editor ou descarrega o ZIP para VS Code.
    Na pasta do projeto, `npm test` verifica a entrega. Os ficheiros iniciais têm
    trabalho por fazer e é esperado que falhem até serem implementados.

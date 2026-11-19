@@ -21,16 +21,17 @@ export async function runDOM(code,task,cases,origin){
     if(!port)throw Error('O navegador de avaliação não arrancou. '+diagnostic.slice(-400));
     const version=await(await fetch('http://127.0.0.1:'+port+'/json/version')).json();browserSocket=await connect(version.webSocketDebuggerUrl);
     const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();socket=await connect(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
-    socket.onmessage=event=>{const message=JSON.parse(event.data);if(message.id){const item=pending.get(message.id);pending.delete(message.id);message.error?item?.reject(Error(message.error.message)):item?.resolve(message.result);}if(message.method==='Fetch.requestPaused'){const {requestId,request}=message.params;send(request.url===origin+'/dom-sandbox.html'?'Fetch.continueRequest':'Fetch.failRequest',request.url===origin+'/dom-sandbox.html'?{requestId}:{requestId,errorReason:'BlockedByClient'}).catch(()=>{});}};
-    await send('Page.enable');await send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
+    const loaded=new Set();
+    socket.onmessage=event=>{const message=JSON.parse(event.data);if(message.id){const item=pending.get(message.id);pending.delete(message.id);message.error?item?.reject(Error(message.error.message)):item?.resolve(message.result);}if(message.method==='Page.lifecycleEvent'&&message.params.name==='load')loaded.add(message.params.loaderId);if(message.method==='Fetch.requestPaused'){const {requestId,request}=message.params;send(request.url===origin+'/dom-sandbox.html'?'Fetch.continueRequest':'Fetch.failRequest',request.url===origin+'/dom-sandbox.html'?{requestId}:{requestId,errorReason:'BlockedByClient'}).catch(()=>{});}};
+    await send('Page.enable');await send('Page.setLifecycleEventsEnabled',{enabled:true});await send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
     const outputs=[];
     for(const test of cases){
       let evaluationStarted=0;
       try{
         await send('Emulation.setDeviceMetricsOverride',{width:test.viewport||1000,height:800,deviceScaleFactor:1,mobile:false});
-        await send('Page.navigate',{url:origin+'/dom-sandbox.html'});
-        // Navegação para a mesma URL repõe o documento e o contexto por caso.
-        await wait(50);
+        const navigation=await send('Page.navigate',{url:origin+'/dom-sandbox.html'});
+        // Esperar pelo loader novo evita observar o documento anterior durante a navegação.
+        if(navigation.loaderId){for(let i=0;i<200&&!loaded.has(navigation.loaderId);i++)await wait(25);if(!loaded.has(navigation.loaderId))throw Error('O documento DOM não carregou.');}
         const source=files[test.entryFile||task.entryFile||'main.mjs'];
         evaluationStarted=Date.now();
         const result=await send('Runtime.evaluate',{expression:`(${executeDOMCase.toString()})(${JSON.stringify(source)},${JSON.stringify(test.entry||task.entry)},${JSON.stringify(test)},${JSON.stringify(files)})`,awaitPromise:true,returnByValue:true,timeout:1500});

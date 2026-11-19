@@ -5,7 +5,7 @@ import {lessonMeta} from './lesson-meta.js';
 import {packFiles,unpackFiles,initialCode} from './submissions.js';
 const main=document.querySelector('main');
 let state=load(),activeLesson,activity='guided',mobileTab='reading',hintCount=0,indexOpen=true;
-const results=new Map(),jobs=new Map();
+const results=new Map(),jobs=new Map(),practice=new Set();
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const format=value=>{
   if(value===undefined)return 'undefined';
@@ -37,6 +37,13 @@ function lessonView(lesson){activeLesson=lesson;state.current=lesson.id;persist(
   renderActivity();bindLesson();
 }
 function renderActivity(){const lesson=activeLesson,task=lesson[activity],key=lesson.id+':'+activity;hintCount=0;document.querySelector('#assignment').innerHTML=`<span class="eyebrow">${activity==='guided'?'01 / EXERCÍCIO GUIADO':'02 / EXERCÍCIO AUTÓNOMO'} · OBRIGATÓRIO</span><h2>${escape(task.title)}</h2><p>${escape(task.prompt)}</p><p class="muted">Estes são os critérios de aceitação. São testados valores normais, fronteiras e os erros previstos no enunciado.</p><button class="secondary" id="hint">Pedir uma dica</button><div id="hints"></div><details class="solution"><summary>Ver resolução comentada</summary><p>Antes de abrir, tenta explicar o problema com as tuas palavras. A solução seguinte cumpre o contrato; outras abordagens também podem ser válidas.</p><pre><code>${escape(task.reference)}</code></pre><p>${escape(task.hints.at(-1))} Compara com o exemplo explicado acima e acompanha o valor de cada variável para a primeira entrada pública.</p><ol>${(task.solutionNotes||task.hints).map(note=>`<li>${escape(note)}</li>`).join('')}</ol></details>`;
+ if(task.assessmentVersion){const note=document.createElement('p');note.className='muted';note.textContent=`Avaliação v${task.assessmentVersion}. As aprovações e os rascunhos anteriores são conservados; as novas aulas têm conclusão própria.`;document.querySelector('#assignment').append(note);}
+ if(task.practiceCases){
+   const button=document.createElement('button');button.id='practice-data';button.className='secondary';button.textContent='Experimentar outros dados';button.setAttribute('aria-pressed',String(practice.has(key)));
+   const note=document.createElement('p');note.id='practice-note';note.setAttribute('role','status');
+   const refresh=()=>{button.setAttribute('aria-pressed',String(practice.has(key)));note.textContent=practice.has(key)?'Executar usa outros dados ou implementações do mesmo contrato. Submeter mantém a avaliação completa. O teu código é conservado.':'Executar usa os casos públicos originais. Submeter mantém a avaliação completa.';};
+   button.onclick=()=>{practice.has(key)?practice.delete(key):practice.add(key);refresh();};refresh();document.querySelector('#assignment').append(button,note);
+ }
  setupEditor(task,key);
  document.querySelectorAll('[data-activity]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===activity)));
  document.querySelector('#editor').setAttribute('aria-label',`Código do exercício ${activity==='guided'?'guiado':'autónomo'}: ${task.title}`);
@@ -98,7 +105,7 @@ async function run(mode){
   state.drafts[key]=code;persist();
   const controller=new AbortController();let cancel=()=>controller.abort();
   jobs.set(key,{cancel:()=>cancel()});renderResults();
-  const cases=task.cases.filter(t=>mode==='submit'||!t.extra);
+  const cases=mode==='run'&&practice.has(key)&&task.practiceCases?task.practiceCases:task.cases.filter(t=>mode==='submit'||!t.extra);
   let result;
   try{
     if(lesson.language==='sql'||task.runtime){
@@ -119,7 +126,7 @@ async function run(mode){
   const latestDraft=state.drafts[key];
   result.edited=latestDraft!==code;
   results.set(key,result);
-  record(state,lesson.id,a,mode,result,code);
+  record(state,lesson.id,a,mode,result,code,task.assessmentVersion||1);
   if(result.edited)state.drafts[key]=latestDraft;
   persist();jobs.delete(key);
   if(activeLesson?.id===lesson.id){updateActivityState();renderResults();if(complete(state,lesson.id))refreshIndex();}

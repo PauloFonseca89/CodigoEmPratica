@@ -13,7 +13,16 @@ export async function executeCase(code, entry, test) {
     const args=structuredClone(test.input);
     const before=JSON.stringify(args);
     let actual;
-    if(test.kind==='closure'){
+    if(test.kind==='assertions'){
+      actual={};
+      for(const candidate of test.candidates){
+        // Fixtures da escola; esta função só corre no Worker isolado ou em QA.
+        const operation=new Function('"use strict";return ('+candidate.source+');')();
+        let threw=false;
+        try{await callable(operation);}catch{threw=true;}
+        actual[candidate.label]=candidate.correct?!threw:threw;
+      }
+    }else if(test.kind==='closure'){
       const counter=callable(args[0]);actual=[];for(const step of args[1])actual.push(await counter(step));
     }else if(test.kind==='independent'){
       const a=callable(args[0]),b=callable(args[0]);actual=[];for(const step of args[1]){actual.push(await a(step));actual.push(await b(step));}
@@ -63,7 +72,7 @@ export function summarize(cases,outputs){
     }else matches=equal(output.actual,test.expected);
     const expectedFailure=test.expectedError&&output.status==='runtime'&&output.message===test.expectedError;
     const passed=Boolean(expectedFailure)||(output.status==='ok'&&columnsMatch&&matches&&!test.expectedError);
-    const message=output.status==='ok'&&!columnsMatch?`Colunas esperadas: ${test.columns.join(', ')}. Colunas obtidas: ${(output.columns||[]).join(', ')}.`:output.message;
+    const message=output.status==='ok'&&!columnsMatch?`Colunas esperadas: ${test.columns.join(', ')}. Colunas obtidas: ${(output.columns||[]).join(', ')}.`:output.message||(!passed?test.failureHint:undefined);
     return {label:test.label,input:test.input,expected:test.expected,...output,...(message?{message}:{}),status:passed?'passed':output.status==='ok'?'incorrect':output.status};
   });
   const failed=results.find(r=>r.status!=='passed');

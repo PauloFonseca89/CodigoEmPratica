@@ -150,6 +150,33 @@ try{
     if(l.id!=='js-ola')await lesson(l.id);
     for(const a of ['guided','solo']){
       await click(`[data-activity="${a}"]`);
+      if(l.id==='js-conversoes'&&a==='guided'){
+        await run(l[a].mutant,'incorrect','submit');
+        assert.match(await evaluate('document.querySelector("#results").textContent'),/Espaços não são quantidade/);
+        await click('#hint');await click('#hint');
+        assert.equal(await evaluate('document.querySelectorAll("#hints p").length'),2);
+        const beforePractice=await evaluate('document.querySelector("#editor").value');
+        await click('#practice-data');
+        assert.equal(await evaluate('document.querySelector("#editor").value'),beforePractice);
+        assert.equal(await evaluate('document.querySelector("#practice-data").getAttribute("aria-pressed")'),'true');
+        await run(l[a].reference,'passed','run');
+        assert.match(await evaluate('document.querySelector("#results").textContent'),/Campo zero/);
+        assert.equal(await evaluate('JSON.parse(localStorage.getItem("codigo-em-pratica:v1")).passed["js-conversoes:guided"]'),undefined);
+        await click('#practice-data');
+        passed('Conversão: erro de vazio, dicas graduais e novos dados sem apagar código nem aprovar por Executar');
+      }
+      if(l.id==='js-testes-iniciais'&&a==='solo'){
+        await run(l[a].mutant,'incorrect','submit');
+        assert.match(await evaluate('document.querySelector("#results").textContent'),/limiteExcluido/);
+        assert.match(await evaluate('document.querySelector("#results").textContent'),/campo false/);
+        await run('function verificar(portes){throw new Error("sempre");}','incorrect','submit');
+        passed('Testes escritos pelo aluno aceitam a correta e precisam de encontrar a regressão de fronteira');
+      }
+      if(l.id==='js-referencias'&&a==='guided'){
+        await run(l[a].mutant,'incorrect','submit');
+        assert.match(await evaluate('document.querySelector("#results").textContent'),/alterou os dados de entrada/);
+        passed('Referências: o alias que altera a reserva é recusado com feedback concreto');
+      }
       if(l.id==='js-valores'&&a==='guided'){
         await run(`async function totalLinha(p,q){try{await fetch(${JSON.stringify(origin+'/favicon.svg')});return -999;}catch{return p*q;}}`);
         await run('function totalLinha(p,q){try{indexedDB.open("progresso");return -999;}catch{return p*q;}}');
@@ -183,7 +210,38 @@ try{
     passed(l.id+': dois exercícios, teste curto e conclusão pela interface');
   }
   }
+  if(!process.env.QA_REOPEN_ONLY){
+    // Simula uma exportação anterior apenas neste perfil de QA descartável.
+    const full=await evaluate('localStorage.getItem("codigo-em-pratica:v1")');
+    // Importa pelos controlos reais: editar localStorage por fora seria reposto
+    // pelo guardado em pagehide da aplicação ainda aberta.
+    async function importQAProgress(data,name){
+      const file=path.join(artifacts,name+'.json');await writeFile(file,data);
+      await click('#data-button');await client.send('DOM.enable');
+      const {root}=await client.send('DOM.getDocument');const {nodeId}=await client.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import'});
+      const accept=event=>{const m=JSON.parse(event.data);if(m.method==='Page.javascriptDialogOpening')client.send('Page.handleJavaScriptDialog',{accept:true}).catch(()=>{});};
+      socket.addEventListener('message',accept);
+      try{await client.send('DOM.setFileInputFiles',{nodeId,files:[file]});await until(()=>evaluate('document.querySelector("#data-message").textContent.includes("importado")'),'importação de caderno QA');}
+      finally{socket.removeEventListener('message',accept);}
+    }
+    const old=JSON.parse(full);
+    for(const id of ['js-conversoes','js-testes-iniciais','js-referencias']){delete old.passed[id+':guided'];delete old.passed[id+':solo'];delete old.quizzes[id];delete old.drafts[id+':guided'];delete old.drafts[id+':solo'];}
+    old.attempts=[];old.drafts['js-encomendas:solo']='// rascunho de uma edição anterior';
+    await importQAProgress(JSON.stringify(old),'legacy-progress');
+    await navigate('#lesson/js-encomendas');
+    // Navegação recarrega a aplicação a partir do mesmo caderno.
+    await click('[data-activity="solo"]');
+    assert.equal(await evaluate('document.querySelector("#editor").value'),'// rascunho de uma edição anterior');
+    assert.match(await evaluate('document.querySelector("#completion").textContent'),/Aula concluída/);
+    // Uma aula antiga concluída reabre; nova aula em falta continua obrigatória.
+    await navigate('#lesson/js-testes-iniciais');
+    assert.match(await evaluate('document.querySelector("main").textContent'),/ainda está fechada/);
+    await importQAProgress(full,'restore-progress');
+    await navigate('#lesson/js-ciclos');
+    passed('Caderno anterior conserva aprovação e rascunho acessível; novas aulas mantêm a sequência obrigatória');
+  }
   const saved=await evaluate('localStorage.getItem("codigo-em-pratica:v1")');
+  assert.ok(JSON.parse(saved).attempts.every(a=>Number.isInteger(a.assessmentVersion)),'Novas tentativas registam a versão da avaliação.');
   await writeFile(path.join(artifacts,'full-progress.json'),saved);
   await stopBrowser();
   await sleep(800);

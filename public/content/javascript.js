@@ -1,4 +1,5 @@
 // Conteúdo original. Os contratos são definidos antes dos casos de teste.
+import {reviseFoundations} from './javascript-foundations.js';
 const c=(input,expected,label,extra=false)=>({input,expected,label,extra});
 const notes={
   totalLinha:['Os parâmetros recebem preço e quantidade de cada chamada, sem valores fixos no corpo.','A multiplicação produz um número. return entrega-o a quem chamou, incluindo zero quando a quantidade é zero.'],
@@ -131,3 +132,4 @@ export const lessons=[
  solo:task('Separar as caixas','Implementa criarCaixa(inicial). Devolve {saldo(), depositar(valor)}. saldo() lê o total. depositar aceita só números finitos >= 0, atualiza e devolve true. Para outros valores devolve false sem alterar nada. Cada caixa é independente.','criarCaixa','function criarCaixa(inicial) {\n\n}','function criarCaixa(i) { let s=i; return {saldo(){return s;},depositar(v){if(typeof v!=="number"||!Number.isFinite(v)||v<0)return false;s+=v;return true;}}; }','function criarCaixa(inicial) { return {valor:inicial,saldo(){return this.valor;},depositar(v){if(!Number.isFinite(v)||v<0)return false;this.valor+=v;return true;}}; }','function criarCaixa(i) { let s=i; return {saldo(){return s;},depositar(v){if(typeof v!=="number"||!Number.isFinite(v)||v<=0)return false;s+=v;return true;}}; }',[{...c([10,[5,2]],[true,true,17,10],'Depósitos e independência'),kind:'cash'},{...c([0,[0,-1,'5',null]],[true,false,false,false,0,0],'Zero e entradas inválidas',true),kind:'cash'}],['Valida o tipo antes de somar: texto pode concatenar.','Number.isFinite(v) rejeita texto, null, NaN e infinitos.']),
  quiz:{question:'Porque falha ler: () => this.valor como método de um objeto literal?',options:['Arrow functions não podem devolver números.','O this é herdado do contexto exterior, em vez de vir do objeto da chamada.','Objetos não podem ter métodos.'],answer:1,explanation:'Usa ler() { return this.valor; } quando o método precisa do objeto da chamada.'}}
 ];
+reviseFoundations(lessons);

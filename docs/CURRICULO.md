@@ -9,12 +9,18 @@ qualidade e capacidade de explicar decisões.
 O catálogo em public/catalog.js define a sequência. lesson-meta.js contém só
 títulos e ficheiros de conteúdo; é gerado e verificado contra as aulas reais.
 
-## JavaScript · 42 aulas, 84 exercícios
+## JavaScript · 45 aulas, 90 exercícios
+
+Revisão de autonomia em curso: os módulos 1 e 2 foram aprofundados nesta sessão.
+Os módulos 3–9 mantêm implementação funcional, mas têm lacunas pedagógicas e de
+avaliação registadas no [mapa de competências](AUDITORIA-JAVASCRIPT.md). O mapa
+identifica explicação, prática guiada/autónoma, transferência e pendências para
+cada competência. Conclusão automática não equivale a autonomia júnior revista.
 
 | Módulo | Aulas | Competências e entrega | Estado |
 | --- | ---: | --- | --- |
-| 1. Primeiras ferramentas | 4 | Ambiente, terminal/Git introdutórios, primeiro programa, erros, valores, funções e condições. Ticket de desconto no limite. | Implementado |
-| 2. Trabalhar com dados | 4 | Ciclos, acumuladores, arrays, objetos e transformação sem mutação. Relatório de encomendas. | Implementado |
+| 1. Primeiras ferramentas | 6 | Primeiro programa, erros, valores, conversão e igualdade, funções/condições, testes do aluno e breakpoint. Ticket de desconto no limite. | Implementado e aprofundado para principiantes |
+| 2. Trabalhar com dados | 5 | Ciclos, acumuladores, callbacks, arrays, objetos, referências e testes de mutação. Relatório de encomendas. | Implementado e aprofundado para principiantes |
 | 3. Funções e estruturas | 4 | Set, Map, chaves arbitrárias, closures, this e estado por instância. Caixas independentes. | Implementado |
 | 4. Módulos e ferramentas | 7 | Coerção, ausência/false/zero, scope, cópias, callbacks, protótipos/classes, import/export nativos, npm e Git. Faturação modular. | Implementado |
 | 5. Interfaces que funcionam | 6 | HTML semântico, CSS responsivo, DOM, texto literal, eventos/delegação, formulários, acessibilidade, estado e persistência. Gestor de tarefas. | Implementado |
@@ -27,6 +33,13 @@ Cada aula tem objetivo observável, texto original, exemplo comentado, exercíci
 guiado, exercício autónomo, dicas, resolução comentada e teste curto. Conceitos
 reaparecem com menos ajuda em desafios posteriores. Todos os módulos terminam
 num desafio; os dois exames são entregas maiores.
+
+Sequência inicial revista: js-ola → js-valores → js-conversoes → js-funcoes →
+js-testes-iniciais → js-desconto; depois js-ciclos → js-arrays → js-objetos →
+js-referencias → js-encomendas. As novas aulas têm identificadores próprios;
+os contratos e identificadores anteriores foram mantidos. Os exercícios iniciais
+indicam avaliação v1; novas tentativas registam a versão, sem invalidar histórico
+antigo. Existe prática adicional com outros dados/implementações e dicas graduais.
 
 A execução é escolhida pela competência: funções/assíncrono em Worker isolado;
 módulos e ficheiros em Node real com permissões; interfaces em DOM/CSS nativos
@@ -119,3 +132,6 @@ Uma aula exige as duas submissões e o teste curto. Um módulo exige todas as
 suas aulas, incluindo o desafio. Aulas concluídas podem ser repetidas sem apagar
 a aprovação. Bloqueios explicam a atividade anterior em falta. A revisão humana
 dos projetos é identificada como tal e não é inventada pela interface.
+Uma aula já concluída continua acessível mesmo quando forem introduzidas aulas
+anteriores novas; avançar para trabalho ainda não aprovado exige a sequência
+atual inteira. O próximo módulo a rever para autonomia é Funções e estruturas.
