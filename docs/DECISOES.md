@@ -5,7 +5,7 @@
 O servidor continua em Node 24.14+, com HTML/CSS e módulos nativos, sem build e
 sem pacotes npm. Só escuta em 127.0.0.1. Valida Host/Origin, não permite CORS, aceita
 JSON nas APIs e só serve tipos e caminhos previstos de public/. Progresso, .git,
-ficheiros pessoais e código dos projetos não são expostos como diretórios.
+ficheiros pessoais e código dos projetos não são expostos como diretórios
 
 Todos os textos e ferramentas ficam no repositório. O único download de
 preparação é um Node oficial 26.13.1, colocado em .local/runtime, com SHA-256
