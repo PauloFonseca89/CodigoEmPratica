@@ -14,6 +14,7 @@ let gradeServer,gradeOrigin;
 before(async()=>{gradeServer=createServer();await new Promise(r=>gradeServer.listen(0,'127.0.0.1',r));gradeOrigin=`http://127.0.0.1:${gradeServer.address().port}`;});
 after(async()=>{await new Promise(r=>gradeServer.close(r));});
 async function evaluateTask(task,source){
+  if(task.kind==='answer')return summarize(task.cases,task.cases.map(()=>({status:'ok',actual:source.trim()})));
   if(task.runtime)return grade(source,task,'submit',gradeOrigin);
   const outputs=[];for(const c of task.cases)outputs.push(await executeCase(source,task.entry,c));
   return summarize(task.cases,outputs);
@@ -64,6 +65,7 @@ test('progressão exige ambos os exercícios, submissão e teste curto; módulos
   const s=fresh();assert.ok(available(s,'js-ola'));assert.ok(!available(s,'js-valores'));assert.ok(available(s,'sql-select'));assert.ok(!available(s,'js-ciclos'));
   record(s,'js-ola','guided','run',{status:'passed',passed:1,total:1},'código');assert.ok(!s.passed['js-ola:guided']);
   for(const id of catalog[0].modules[0].lessons){
+    for(const step of js.find(l=>l.id===id).steps||[])record(s,id,'step-'+step.id,'submit',{status:'passed',passed:2,total:2},step.task.reference);
     assert.ok(available(s,id));for(const a of ['guided','solo'])record(s,id,a,'submit',{status:'passed',passed:2,total:2},'código');
     assert.ok(!complete(s,id));s.quizzes[id]=true;assert.ok(complete(s,id));
     if(id!=='js-desconto')assert.ok(!available(s,'js-ciclos'));
@@ -77,8 +79,9 @@ test('atualização curricular conserva caderno v1 e exige só as novas aulas em
     old.drafts[id+':solo']='// trabalho anterior de '+id;
   }
   old.attempts=[{id:'js-desconto',activity:'solo',mode:'submit',status:'passed',at:'2026-11-16',passed:6,total:6,code:'// versão anterior'}];
-  const restored=validate(JSON.parse(JSON.stringify(old)));assert.deepEqual(restored,old);
-  assert.ok(complete(restored,'js-encomendas'));assert.ok(available(restored,'js-encomendas'),'Uma aula aprovada continua acessível para rever o trabalho.');assert.ok(available(restored,'js-conversoes'));assert.ok(!available(restored,'js-testes-iniciais'));assert.ok(!available(restored,'js-set'),'Trabalho novo exige todas as aulas anteriores, incluindo as acrescentadas.');
+  delete old.stepsVersion;
+  const restored=validate(JSON.parse(JSON.stringify(old)));assert.deepEqual(restored.drafts,old.drafts);assert.deepEqual(restored.passed,old.passed);
+  assert.ok(complete(restored,'js-encomendas'));assert.ok(available(restored,'js-encomendas'),'Uma aula aprovada continua acessível para rever o trabalho.');assert.ok(available(restored,'js-contas'));assert.ok(!available(restored,'js-testes-iniciais'));assert.ok(!available(restored,'js-set'),'Trabalho novo exige todas as aulas anteriores, incluindo as acrescentadas.');
   record(restored,'js-conversoes','guided','submit',{status:'passed',passed:7,total:7},'// nova tentativa',1);
   assert.equal(validate(restored).attempts.at(-1).assessmentVersion,1);
   assert.equal(restored.drafts['js-encomendas:solo'],old.drafts['js-encomendas:solo']);

@@ -8,6 +8,7 @@ import { summarize } from './public/evaluator.js';
 import { grade } from './runtime/grade.mjs';
 import { lessons as advancedLessons } from './public/content/advanced.js';
 import { projectArchive } from './runtime/archive.mjs';
+import {taskForActivity} from './public/submissions.js';
 import {lessons as javaLessons} from './public/content/java.js';
 import {lessons as securityLessons} from './public/content/security.js';
 const executableLessons=[...advancedLessons,...javaLessons,...securityLessons];
@@ -47,8 +48,8 @@ export function createServer(){
       let body='';try{
         for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>1000000){res.writeHead(413).end();return;}}
         const {lessonId,activity,mode,code}=JSON.parse(body);
-        const lesson=executableLessons.find(l=>l.id===lessonId),task=lesson?.[activity];
-        if(!lesson||!['guided','solo'].includes(activity)||!['run','submit'].includes(mode)||typeof code!=='string'||code.length>300000||!task.runtime){res.writeHead(400).end();return;}
+        const lesson=executableLessons.find(l=>l.id===lessonId),task=taskForActivity(lesson,activity);
+        if(!lesson||!task||!['run','submit'].includes(mode)||typeof code!=='string'||code.length>300000||!task.runtime){res.writeHead(400).end();return;}
         sqlRunning++;let result;
         try{result=await grade(code,task,mode,'http://'+host);}finally{sqlRunning--;}
         res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(result));

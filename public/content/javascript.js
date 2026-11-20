@@ -1,5 +1,6 @@
 // Conteúdo original. Os contratos são definidos antes dos casos de teste.
 import {reviseFoundations} from './javascript-foundations.js';
+import {restructureFirstModule} from './javascript-steps.js';
 const c=(input,expected,label,extra=false)=>({input,expected,label,extra});
 const notes={
   totalLinha:['Os parâmetros recebem preço e quantidade de cada chamada, sem valores fixos no corpo.','A multiplicação produz um número. return entrega-o a quem chamou, incluindo zero quando a quantidade é zero.'],
@@ -133,3 +134,4 @@ export const lessons=[
  quiz:{question:'Porque falha ler: () => this.valor como método de um objeto literal?',options:['Arrow functions não podem devolver números.','O this é herdado do contexto exterior, em vez de vir do objeto da chamada.','Objetos não podem ter métodos.'],answer:1,explanation:'Usa ler() { return this.valor; } quando o método precisa do objeto da chamada.'}}
 ];
 reviseFoundations(lessons);
+restructureFirstModule(lessons);

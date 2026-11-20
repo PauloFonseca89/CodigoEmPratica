@@ -1,7 +1,9 @@
 # Percursos executáveis e revisão · edição de novembro de 2026
 
-Esta edição tem 84 aulas, 168 exercícios obrigatórios e 24 módulos com desafio:
-JavaScript 45/9, Java 13/5, SQL 16/5 e segurança informática 10/5 (aulas/módulos).
+Após a revisão JavaScript por passos, esta edição tem 92 aulas, 184 exercícios
+de fecho e 24 módulos com desafio: JavaScript 53/9, Java 13/5, SQL 16/5 e
+segurança informática 10/5 (aulas/módulos). Os 39 passos preparatórios do primeiro
+módulo JavaScript são adicionais; ver PASSOS-JAVASCRIPT.md.
 Cada aula inclui explicação, exemplo, guiado, autónomo, dicas, resolução e teste
 curto. A conclusão funcional exige duas submissões e teste curto; os desafios
 fecham os módulos. A revisão humana dos projetos continua separada.

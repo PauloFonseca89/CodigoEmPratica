@@ -10,3 +10,10 @@ export function unpackFiles(code,task){
   return {...data.files};
 }
 export const initialCode=task=>task.files?packFiles(task.files):task.starter;
+// A seleção é comum à interface e ao servidor; nunca aceita fixtures do cliente.
+export function taskForActivity(lesson,activity){
+  if(!lesson||typeof activity!=='string')return undefined;
+  if(activity==='guided'||activity==='solo')return lesson[activity];
+  if(activity.startsWith('step-'))return lesson.steps?.find(s=>s.id===activity.slice(5))?.task;
+  if(activity.startsWith('retry-'))return lesson.steps?.find(s=>s.id===activity.slice(6))?.retry;
+}

@@ -2,27 +2,126 @@
 export const lessonMeta={
   "js-ola": {
     "title": "A primeira linha",
-    "source": "javascript.js"
+    "source": "javascript.js",
+    "steps": [
+      "primeira-mensagem",
+      "mudar-mensagem",
+      "comentario"
+    ]
+  },
+  "js-contas": {
+    "title": "Fazer contas",
+    "source": "javascript.js",
+    "steps": [
+      "observar",
+      "alterar",
+      "retirar",
+      "decimais"
+    ]
+  },
+  "js-tipos": {
+    "title": "Texto e números",
+    "source": "javascript.js",
+    "steps": [
+      "somar",
+      "texto",
+      "tipo"
+    ]
+  },
+  "js-variaveis": {
+    "title": "Dar nomes aos valores",
+    "source": "javascript.js",
+    "steps": [
+      "const",
+      "let"
+    ]
+  },
+  "js-condicoes": {
+    "title": "Escolher um caminho",
+    "source": "javascript.js",
+    "steps": [
+      "comparar",
+      "menor",
+      "ramo",
+      "igualar"
+    ]
+  },
+  "js-definicao": {
+    "title": "Definir e chamar uma função",
+    "source": "javascript.js",
+    "steps": [
+      "definir",
+      "chamar"
+    ]
+  },
+  "js-parametros": {
+    "title": "Passar dados a uma função",
+    "source": "javascript.js",
+    "steps": [
+      "parametro",
+      "dois"
+    ]
+  },
+  "js-retorno": {
+    "title": "Devolver um resultado",
+    "source": "javascript.js",
+    "steps": [
+      "devolver",
+      "usar",
+      "sem-retorno"
+    ]
+  },
+  "js-ambiente": {
+    "title": "Levar o programa para o computador",
+    "source": "javascript.js",
+    "steps": [
+      "ficheiro",
+      "pasta",
+      "node",
+      "git"
+    ]
   },
   "js-valores": {
-    "title": "Valores, tipos e contas",
-    "source": "javascript.js"
+    "title": "Praticar contas com funções",
+    "source": "javascript.js",
+    "steps": [
+      "revisao-retorno"
+    ]
   },
   "js-conversoes": {
     "title": "Converter e comparar com intenção",
-    "source": "javascript.js"
+    "source": "javascript.js",
+    "steps": [
+      "converter",
+      "trim",
+      "finito",
+      "ausencia",
+      "nulo"
+    ]
   },
   "js-funcoes": {
     "title": "Funções e decisões",
-    "source": "javascript.js"
+    "source": "javascript.js",
+    "steps": [
+      "retorno-cedo"
+    ]
   },
   "js-testes-iniciais": {
     "title": "Testar, observar e corrigir",
-    "source": "javascript.js"
+    "source": "javascript.js",
+    "steps": [
+      "funcao-como-dado",
+      "verificar",
+      "falha-teste"
+    ]
   },
   "js-desconto": {
     "title": "Desafio · o desconto que falhava",
-    "source": "javascript.js"
+    "source": "javascript.js",
+    "steps": [
+      "arredondar",
+      "percentagem"
+    ]
   },
   "js-ciclos": {
     "title": "Repetir sem se perder",

@@ -7,8 +7,9 @@
   "engines": { "node": ">=24.14" },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test --test-concurrency=1 tests/core.test.mjs tests/isolation.test.mjs tests/courses.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/core.test.mjs tests/isolation.test.mjs tests/courses.test.mjs tests/steps.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:browser:steps": "node tests/browser.mjs --module=js-1",
     "test:projects": "node tests/projects.mjs",
     "prepare:runtime": "node scripts/install-runtime.mjs",
     "prepare:content": "node scripts/sync-lesson-meta.mjs && node scripts/build-projects.mjs"

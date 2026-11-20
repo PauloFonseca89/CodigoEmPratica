@@ -1,14 +1,14 @@
 // Função autocontida: a mesma implementação é usada no Worker isolado e nos testes.
 export async function executeCase(code, entry, test) {
-  const logs=[];
-  const safeConsole={log:(...values)=>{if(logs.length>=50)throw Error('Limite de 50 mensagens de consola excedido.');logs.push(values.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '));}};
+  const logs=[],logTypes=[];
+  const safeConsole={log:(...values)=>{if(logs.length>=50)throw Error('Limite de 50 mensagens de consola excedido.');logTypes.push(values.map(x=>typeof x));logs.push(values.map(x=>typeof x==='string'?x:x===undefined?'undefined':JSON.stringify(x)).join(' '));}};
   let fn;
   try {
     fn=new Function('console', '"use strict";\n'+code+'\n;return '+(entry?`typeof ${entry} === "function" ? ${entry} : undefined`:'undefined')+';');
   } catch(error) { return {status:'syntax',message:String(error.message).slice(0,600)}; }
   try {
     const callable=fn(safeConsole);
-    if(!entry)return {status:'ok',actual:logs.join('\n'),logs};
+    if(!entry)return {status:'ok',actual:logs.join('\n'),logs,logTypes};
     if(typeof callable!=='function')throw Error('Define a função '+entry+' com o nome pedido no enunciado.');
     const args=structuredClone(test.input);
     const before=JSON.stringify(args);
@@ -65,15 +65,19 @@ export function summarize(cases,outputs){
   const results=cases.map((test,i)=>{
     const output=outputs[i]||{status:'runtime',message:'O ambiente não devolveu um resultado.'};
     const columnsMatch=!test.columns||equal(test.columns,output.columns);
+    const typesMatch=!test.logTypes||equal(test.logTypes,output.logTypes);
     let matches;
     if(test.ordered===false&&Array.isArray(output.actual)&&Array.isArray(test.expected)){
       const sort=(a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b));
       matches=equal([...output.actual].sort(sort),[...test.expected].sort(sort));
-    }else matches=equal(output.actual,test.expected);
+    }else matches=test.acceptedValues?test.acceptedValues.some(v=>equal(output.actual,v)):equal(output.actual,test.expected);
     const expectedFailure=test.expectedError&&output.status==='runtime'&&output.message===test.expectedError;
-    const passed=Boolean(expectedFailure)||(output.status==='ok'&&columnsMatch&&matches&&!test.expectedError);
-    const message=output.status==='ok'&&!columnsMatch?`Colunas esperadas: ${test.columns.join(', ')}. Colunas obtidas: ${(output.columns||[]).join(', ')}.`:output.message||(!passed?test.failureHint:undefined);
-    return {label:test.label,input:test.input,expected:test.expected,...output,...(message?{message}:{}),status:passed?'passed':output.status==='ok'?'incorrect':output.status};
+    const passed=Boolean(expectedFailure)||(output.status==='ok'&&columnsMatch&&typesMatch&&matches&&!test.expectedError);
+    const message=output.status==='ok'&&!typesMatch?'O valor tem o tipo errado. Esperávamos '+(test.logTypes[0][0]==='number'?'um número':'um '+test.logTypes[0][0])+'. O programa escreveu '+(output.logTypes?.[0]?.[0]==='string'?'texto. Revê as aspas.':'outro tipo de valor.') : output.status==='ok'&&!columnsMatch?`Colunas esperadas: ${test.columns.join(', ')}. Colunas obtidas: ${(output.columns||[]).join(', ')}.`:output.message||(!passed?test.failureHint:undefined);
+    let displayActual=output.actual;
+    if(test.logTypes&&output.logTypes?.length===1&&output.logTypes[0][0]==='undefined')displayActual=undefined;
+    if(test.logTypes&&output.logTypes?.length===1&&output.logTypes[0].length===1&&['number','boolean','object'].includes(output.logTypes[0][0])){try{displayActual=JSON.parse(output.actual);}catch{}}
+    return {label:test.label,input:test.input,expected:Object.hasOwn(test,'displayExpected')?test.displayExpected:test.expected,...output,actual:displayActual,...(message?{message}:{}),status:passed?'passed':output.status==='ok'?'incorrect':output.status};
   });
   const failed=results.find(r=>r.status!=='passed');
   return {status:failed?.status||'passed',passed:results.filter(r=>r.status==='passed').length,total:cases.length,results};

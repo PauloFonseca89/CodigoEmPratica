@@ -7,9 +7,10 @@ Internet, incluindo os exercícios, os testes e o progresso.
 
 **O percurso de JavaScript está implementado do início ao exame final:**
 
-- 9 módulos, 45 aulas, 90 exercícios obrigatórios e 45 testes curtos.
-- Módulos 1 e 2 aprofundados para principiantes: conversão/igualdade, testes
-  escritos pelo aluno, breakpoints, referências e prática com outros dados.
+- 9 módulos, 53 aulas, 106 exercícios de fecho e 53 testes curtos.
+- Módulo 1 convertido em 14 aulas com 39 passos curtos: rascunhos independentes,
+  resolução após tentativa e prática equivalente. Os módulos 2–9 conservam o
+  formato anterior e aguardam conversão. Ver [JavaScript por passos](docs/PASSOS-JAVASCRIPT.md).
 - Valores, coerção, funções, coleções, scope, closures, this, protótipos e classes.
 - Módulos ES reais, npm, Git, HTML/CSS, DOM nativo, eventos e acessibilidade.
 - Promises, event loop, HTTP/fetch, limites, repetição e respostas fora de ordem.
@@ -23,11 +24,11 @@ entregas do exame. Cada um tem ficheiros iniciais, contrato, ferramentas de
 verificação, comandos e grelha de revisão. A aprovação automática não substitui
 a revisão humana de legibilidade, testes do aluno, commits e decisões.
 
-SQL mantém o primeiro módulo com 4 aulas e SQLite real. Os restantes módulos SQL,
-Java e segurança informática continuam identificados como **planeados**. Esta
-edição tem JavaScript executável até ao exame. A revisão pedagógica para
-demonstrar autonomia júnior está concluída nos módulos 1 e 2 e continua nos
-restantes. Ver o [mapa de competências e lacunas](docs/AUDITORIA-JAVASCRIPT.md).
+SQL, Java e segurança informática têm materiais executáveis no catálogo atual;
+ver [ambientes e limites](docs/EXECUCAO-PERCURSOS.md). Esta sessão reestrutura
+JavaScript: só o módulo 1 está convertido e verificado no novo formato. O
+[mapa de competências e lacunas](docs/AUDITORIA-JAVASCRIPT.md) conserva as
+pendências da revisão de autonomia dos módulos seguintes.
 Passar automaticamente não substitui revisão humana nem certifica autonomia.
 
 ## Arranque no Windows
@@ -78,6 +79,10 @@ anterior e importa-o no novo.
    descritos pelo contrato. Há feedback de entrada, expectativa e resultado.
 4. A aula seguinte abre depois das duas submissões aprovadas e do teste curto.
    O módulo seguinte exige também o desafio anterior. Podes repetir tudo.
+   No primeiro módulo, conclui antes os passos preparatórios com Submeter. O
+   seletor permite voltar atrás e retomar cada código. Uma aprovação antiga é
+   conservada; as aulas novas exigem conclusão própria. A resolução exige uma
+   tentativa e um clique explícito, seguido de outro caso para praticar.
    Nos módulos 1 e 2, **Experimentar outros dados** alterna a prática de Executar
    sem apagar o código. Submeter mantém a avaliação completa. As aulas novas
    exigem conclusão própria; as aprovações e os rascunhos antigos são preservados

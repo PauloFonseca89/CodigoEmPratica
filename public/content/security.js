@@ -91,3 +91,5 @@ for(const lesson of lessons)for(const task of [lesson.guided,lesson.solo])for(co
   }
   if(task.title==='Corrigir a consulta vulnerável')c.harness='import sqlite3\ndef base():\n    db=sqlite3.connect(":memory:")\n    db.execute("CREATE TABLE clientes(id INTEGER,nome TEXT)")\n    db.executemany("INSERT INTO clientes VALUES(?,?)",[(1,"Ana"),(2,"O\'Neill")])\n    return db\n'+c.harness;
 }
+import {restructureSecurity} from './security-steps.js';
+restructureSecurity(lessons);

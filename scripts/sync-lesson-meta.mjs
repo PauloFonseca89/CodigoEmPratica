@@ -11,6 +11,7 @@ import {lessons as javaLessons} from '../public/content/java.js';
 import {lessons as security} from '../public/content/security.js';
 const sources={'javascript.js':base,'javascript-tools.js':tools,'javascript-dom.js':dom,'javascript-async.js':asyncLessons,'javascript-node.js':node,'javascript-quality.js':quality,'javascript-exam.js':exam,'sql.js':sql};
 const meta={};for(const [source,lessons] of Object.entries(sources))for(const l of lessons)meta[l.id]={title:l.title,source};
-for(const [source,lessons] of [['java.js',javaLessons],['security.js',security]])for(const l of lessons)meta[l.id]={title:l.title,source};
+for(const lessons of Object.values(sources))for(const l of lessons)if(l.steps)meta[l.id].steps=l.steps.map(s=>s.id);
+for(const [source,lessons] of [['java.js',javaLessons],['security.js',security]])for(const l of lessons)meta[l.id]={title:l.title,source,...(l.steps?{steps:l.steps.map(s=>s.id)}:{})};
 await writeFile(new URL('../public/lesson-meta.js',import.meta.url),'// Gerado por node scripts/sync-lesson-meta.mjs.\nexport const lessonMeta='+JSON.stringify(meta,null,2)+';\n');
 console.log(Object.keys(meta).length+' aulas indexadas sem carregar os textos na página inicial.');

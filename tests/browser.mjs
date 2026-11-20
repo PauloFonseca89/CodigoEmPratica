@@ -8,6 +8,8 @@ import {lessons as js} from '../public/content/all-javascript.js';
 import {lessons as sql} from '../public/content/sql.js';
 import {lessons as javaLessons} from '../public/content/java.js';
 import {lessons as securityLessons} from '../public/content/security.js';
+import {catalog} from '../public/catalog.js';
+for(const arg of process.argv.slice(2)){if(arg.startsWith('--module='))process.env.QA_MODULE=arg.slice(9);if(arg.startsWith('--course='))process.env.QA_COURSE=arg.slice(9);}
 
 // QA sem pacotes: Chrome DevTools Protocol e WebSocket nativo do Node 24.
 // O perfil de teste é novo e nunca toca no perfil habitual do utilizador.
@@ -83,6 +85,47 @@ async function run(code,expected='passed',mode='submit',task){
 }
 async function screenshot(name){const shot=await client.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(path.join(artifacts,name+'.png'),Buffer.from(shot.data,'base64'));}
 function passed(label){checks.push(label);console.log('✓ '+label);}
+async function prepareSteps(l,verify=false){
+  if(!l.steps)return;
+  for(const [index,step] of l.steps.entries()){
+    await evaluate(`{const select=document.querySelector('#step-select');select.value=${JSON.stringify('step-'+step.id)};select.dispatchEvent(new Event('change'));}`);
+    if(verify&&index===1){
+      await setCode('// rascunho próprio do segundo passo\nconsole.log("A tentar");');
+      await navigate('#lesson/'+l.id);
+      assert.equal(await evaluate('document.querySelector("#step-select").value'),'step-'+step.id);
+      assert.match(await evaluate('document.querySelector("#editor").value'),/rascunho próprio/);
+      await click('#step-back');
+      assert.equal(await evaluate('document.querySelector("#editor").value'),l.steps[0].task.reference);
+      await click('#step-next');
+      assert.match(await evaluate('document.querySelector("#editor").value'),/rascunho próprio/);
+      passed('Voltar atrás e recarregar retomam o passo atual e conservam ambos os rascunhos');
+    }
+    if(l.id==='js-contas'&&index===0){
+      await run('console.log("12");','incorrect','submit');
+      assert.match(await evaluate('document.querySelector("#results").textContent'),/número.*texto.*aspas/);
+      await client.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await click('[data-tab="reading"]');
+      assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+      await screenshot('passos-leitura');
+      await client.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+      passed('Número versus texto tem feedback acessível; leitura por passos cabe em 390 px');
+    }
+    if(verify&&index===0){
+      assert.equal(await evaluate('document.querySelector("[data-activity=guided]").disabled'),true);
+      assert.equal(await evaluate('document.querySelector("#show-solution").disabled'),true);
+      await run(step.task.reference,'passed','run');
+      assert.equal(await evaluate('document.querySelector("#step-next").disabled'),true);
+      await click('#show-solution');assert.equal(await evaluate('document.querySelector("#solution-content").hidden'),false);
+      await click('#solution-content button');await run(step.retry.reference,'passed','submit');
+      assert.equal(await evaluate('JSON.parse(localStorage.getItem("codigo-em-pratica:v1")).passed["js-ola:step-primeira-mensagem"]'),undefined);
+      await evaluate(`{const select=document.querySelector('#step-select');select.value=${JSON.stringify('step-'+step.id)};select.dispatchEvent(new Event('change'));}`);
+      assert.equal(await evaluate('document.querySelector("#editor").value'),step.task.reference);
+    }
+    await run(step.task.reference,'passed','submit');
+    assert.equal(await evaluate('document.querySelector("#step-next").disabled'),false);
+  }
+  if(verify)passed('Passos: solução após tentativa, treino independente e avanço só depois de Submeter');
+  await click('[data-activity="guided"]');
+}
 async function stopBrowser(){
   if(browserEndpoint){
     await new Promise(resolve=>{
@@ -107,6 +150,7 @@ try{
   assert.match(await evaluate('document.querySelector("main").textContent'),/ainda está fechada/);
   passed('Navegação direta não abre uma aula bloqueada');
   await lesson('js-ola');
+  await prepareSteps(js.find(l=>l.id==='js-ola'),true);
   assert.ok(await evaluate('document.querySelector(".practice-panel").getBoundingClientRect().left > document.querySelector(".reading-panel").getBoundingClientRect().left'));
   await screenshot('aula-desktop');
   await run(js[0].guided.alternative,'passed','run');
@@ -148,8 +192,10 @@ try{
   await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   assert.equal(await evaluate('document.querySelector("#toggle-index").getAttribute("aria-expanded")'),'true');
   passed('Teclado: recolher índice e redimensionar painéis');
-  for(const l of [...js,...sql,...javaLessons,...securityLessons]){
+  const selected=process.env.QA_MODULE?catalog.flatMap(c=>c.modules).find(m=>m.id===process.env.QA_MODULE).lessons:process.env.QA_COURSE?catalog.find(c=>c.id===process.env.QA_COURSE).modules.flatMap(m=>m.lessons||[]):null;
+  for(const l of [...js,...sql,...javaLessons,...securityLessons].filter(l=>!selected||selected.includes(l.id))){
     if(l.id!=='js-ola')await lesson(l.id);
+    if(l.id!=='js-ola')await prepareSteps(l);
     for(const a of ['guided','solo']){
       await click(`[data-activity="${a}"]`);
       if(l.id==='js-conversoes'&&a==='guided'){
@@ -212,7 +258,25 @@ try{
     passed(l.id+': dois exercícios, teste curto e conclusão pela interface');
   }
   }
-  if(!process.env.QA_REOPEN_ONLY){
+  if(process.env.QA_MODULE&&!process.env.QA_REOPEN_ONLY){
+    const full=await evaluate('localStorage.getItem("codigo-em-pratica:v1")');
+    async function importStepFixture(text,name){
+      const file=path.join(artifacts,name+'.json');await writeFile(file,text);await click('#data-button');
+      await evaluate('document.querySelector("#data-message").textContent=""');await client.send('DOM.enable');
+      const {root}=await client.send('DOM.getDocument');const {nodeId}=await client.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import'});
+      const accept=e=>{const m=JSON.parse(e.data);if(m.method==='Page.javascriptDialogOpening')client.send('Page.handleJavaScriptDialog',{accept:true}).catch(()=>{});};socket.addEventListener('message',accept);
+      try{await client.send('DOM.setFileInputFiles',{nodeId,files:[file]});await until(()=>evaluate('document.querySelector("#data-message").textContent.includes("importado")'),'migração dos passos');await evaluate('document.querySelector("#data-dialog").close()');}
+      finally{socket.removeEventListener('message',accept);}
+    }
+    const old={version:1,drafts:{'js-ola:solo':'// rascunho da edição antiga\nconsole.log("Pronto para aprender.");'},attempts:[],passed:{'js-ola:guided':true,'js-ola:solo':true},quizzes:{'js-ola':true},current:'js-ola',theme:'dark'};
+    await importStepFixture(JSON.stringify(old),'steps-legacy');await navigate('#lesson/js-ola');await click('[data-activity="solo"]');
+    assert.match(await evaluate('document.querySelector("#editor").value'),/edição antiga/);assert.match(await evaluate('document.querySelector("#completion").textContent'),/Aula concluída/);
+    await navigate('#lesson/js-tipos');assert.match(await evaluate('document.querySelector("main").textContent'),/ainda está fechada/);
+    await navigate('#lesson/js-contas');assert.equal(await evaluate('document.querySelector("#step-next").disabled'),true);
+    await importStepFixture(full,'steps-restore');await navigate('#lesson/js-contas');
+    passed('Importação v1 conserva aprovação e código antigos sem aprovar as aulas e passos novos');
+  }
+  if(!process.env.QA_REOPEN_ONLY&&!process.env.QA_MODULE){
     // Simula uma exportação anterior apenas neste perfil de QA descartável.
     const full=await evaluate('localStorage.getItem("codigo-em-pratica:v1")');
     // Importa pelos controlos reais: editar localStorage por fora seria reposto
@@ -220,6 +284,7 @@ try{
     async function importQAProgress(data,name){
       const file=path.join(artifacts,name+'.json');await writeFile(file,data);
       await click('#data-button');await client.send('DOM.enable');
+      await evaluate('document.querySelector("#data-message").textContent=""');
       const {root}=await client.send('DOM.getDocument');const {nodeId}=await client.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#import'});
       const accept=event=>{const m=JSON.parse(event.data);if(m.method==='Page.javascriptDialogOpening')client.send('Page.handleJavaScriptDialog',{accept:true}).catch(()=>{});};
       socket.addEventListener('message',accept);
@@ -253,7 +318,7 @@ try{
   // Reabrir o mesmo perfil, na mesma origem, depois de ambos os processos fecharem.
   await startBrowser();await navigate();
   assert.equal(await evaluate('localStorage.getItem("codigo-em-pratica:v1")'),saved);
-  await lesson('js-ciclos');assert.match(await evaluate('document.querySelector("#completion").textContent'),/Aula concluída/);
+  await lesson(process.env.QA_MODULE?'js-contas':'js-ciclos');assert.match(await evaluate('document.querySelector("#completion").textContent'),/Aula concluída/);
   const currentHash=await evaluate('location.hash');await click('.skip');assert.equal(await evaluate('location.hash'),currentHash);assert.equal(await evaluate('document.activeElement.id'),'main');
   passed('Atalho para o conteúdo mantém a aula e coloca o foco no painel principal');
   passed('Reiniciar servidor e navegador mantém rascunhos, tentativas, testes e desbloqueios');
@@ -284,7 +349,12 @@ try{
   assert.equal(requests.filter(url=>/^https?:/.test(url)&&!url.startsWith(origin+'/')).length,0);
   assert.equal(errors.length,0,errors.join('\n'));
   passed('Fluxo completo com Internet externa bloqueada; sem exceções JavaScript não tratadas');
-  await writeFile(path.join(artifacts,process.env.QA_REOPEN_ONLY?'reopen-report.json':'report.json'),JSON.stringify({checks,errors,screenshots:['inicio-desktop.png','aula-desktop.png','aula-estreita.png','projeto-desktop.png','projeto-estreito.png']},null,2));
+  const scope=process.env.QA_MODULE?{module:process.env.QA_MODULE}:process.env.QA_COURSE?{course:process.env.QA_COURSE}:{courses:'all'};
+  const screenshots=['inicio-desktop.png','aula-desktop.png','aula-estreita.png','passos-leitura.png',...(!process.env.QA_MODULE?['projeto-desktop.png','projeto-estreito.png']:[])];
+  const report=JSON.stringify({scope,checks,errors,screenshots},null,2);
+  await writeFile(path.join(artifacts,process.env.QA_REOPEN_ONLY?'reopen-report.json':'report.json'),report);
+  if(process.env.QA_MODULE)await writeFile(path.join(artifacts,'report-'+process.env.QA_MODULE+'.json'),report);
+  if(process.env.QA_COURSE)await writeFile(path.join(artifacts,'report-course-'+process.env.QA_COURSE+'.json'),report);
   console.log(`\n${checks.length} verificações passaram. Evidência: ${artifacts}`);
 }catch(error){
   console.error(error);

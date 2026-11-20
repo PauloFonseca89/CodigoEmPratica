@@ -120,6 +120,24 @@ sem preencher os projetos iniciais do aluno com soluções.
 
 ## Persistência e interface
 
+O formato por passos conserva a chave v1. `stepsVersion:1` identifica a migração;
+`positions` guarda a etapa de cada aula. Passos e treinos usam atividades estáveis
+`step-id` e `retry-id` nas mesmas estruturas limitadas de rascunhos e tentativas.
+O índice leve declara os IDs válidos, sem carregar todo o currículo na interface.
+Uma submissão de treino não aprova o passo de origem; Executar também não aprova.
+
+Importações antigas sem stepsVersion conservam as aulas já aprovadas em
+legacyCompleted, sem inventar tentativas. As aulas novas têm IDs novos e não
+herdam aprovação. A conclusão nova exige os passos e os dois exercícios/teste.
+A resolução só é inserida após tentativa e ação explícita; tem prática equivalente
+com rascunho separado. O reconhecimento de comandos de ferramentas é comparação
+de texto, nunca execução de shell nem alegação de observação do terminal externo.
+
+A consola dos passos inclui tipos por argumento. O comparador distingue número
+de texto, embora ambos tenham o mesmo aspeto na consola, e apresenta essa diferença
+em português. O código continua a correr no Worker opaco. Não foi acrescentado
+eval do aluno à interface ou ao processo HTTP.
+
 O formato codigo-em-pratica:v1 mantém compatibilidade com o caderno anterior.
 Novas tentativas incluem assessmentVersion (inteiro positivo); as anteriores
 sem esse campo continuam válidas. Não foram alterados os contratos antigos

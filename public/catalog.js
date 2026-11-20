@@ -1,6 +1,6 @@
 export const catalog = [
   {id:'javascript', number:'01', name:'JavaScript', tag:'O TEU PRIMEIRO PERCURSO', description:'Da primeira linha de código a aplicações para a web. Aprende a pensar, construir e corrigir.', icon:'JS', modules:[
-    {id:'js-1',title:'Primeiras ferramentas',description:'Valores, conversão, igualdade, funções, decisões e testes teus. Corrige o teu primeiro ticket.',lessons:['js-ola','js-valores','js-conversoes','js-funcoes','js-testes-iniciais','js-desconto']},
+    {id:'js-1',title:'Primeiras ferramentas',description:'Passos curtos: mensagens, contas, tipos, variáveis, decisões, funções e ferramentas locais.',lessons:['js-ola','js-contas','js-tipos','js-variaveis','js-condicoes','js-definicao','js-parametros','js-retorno','js-ambiente','js-valores','js-conversoes','js-funcoes','js-testes-iniciais','js-desconto']},
     {id:'js-2',title:'Trabalhar com dados',description:'Ciclos, callbacks, arrays, objetos e cópias. Protege os dados com testes e entrega um relatório.',lessons:['js-ciclos','js-arrays','js-objetos','js-referencias','js-encomendas']},
     {id:'js-3',title:'Funções e estruturas',description:'Map, Set, closures e objetos com comportamento.',lessons:['js-set','js-map','js-closure','js-this']},
     {id:'js-4',title:'Módulos e ferramentas',description:'Coerção, referências, protótipos, módulos ES reais, npm e Git. Organiza uma faturação.',lessons:['js-coercao','js-scope','js-prototipos','js-modulos','js-npm','js-git','js-modulos-desafio']},
@@ -25,7 +25,7 @@ export const catalog = [
     {id:'sql-5',title:'Desempenho e operação',description:'Índices, interpretação de planos e recuperação lógica; limites de operação real.',lessons:['sql-indices','sql-operacao-desafio']}
   ]},
   {id:'seguranca',number:'04',name:'Segurança informática',tag:'COMPREENDER PARA PROTEGER',description:'Investiga sistemas e falhas em laboratórios locais. Reproduz, corrige e volta a testar.',icon:'⌁',modules:[
-    {id:'seg-1',title:'Sistemas e redes',description:'Permissões Linux reais e diagnóstico local de IP/HTTP.',lessons:['seg-permissoes','seg-redes']},
+    {id:'seg-1',title:'Sistemas e redes',description:'Passos curtos no terminal: observar, interpretar, corrigir e verificar permissões; diagnóstico local de IP/HTTP.',lessons:['seg-terminal','seg-bits','seg-destinatarios','seg-numeros','seg-pastas','seg-chmod','seg-permissoes','seg-redes','seg-permissoes-desafio']},
     {id:'seg-2',title:'Identidade e acesso',description:'Sessão, expiração, autorização por objeto e correção de políticas.',lessons:['seg-identidade','seg-acesso-desafio']},
     {id:'seg-3',title:'Vulnerabilidades web',description:'SQLite real, parâmetros, encoding HTML e prova anti-CSRF.',lessons:['seg-injecao','seg-web-desafio']},
     {id:'seg-4',title:'Tráfego e engenharia reversa',description:'Registos sintéticos e análise estática de um formato binário.',lessons:['seg-trafego','seg-formatos']},
@@ -35,6 +35,7 @@ export const catalog = [
 // Estado da revisão pedagógica, separado da disponibilidade das aulas existentes.
 for(const module of catalog[0].modules){
   module.autonomyReview=['js-1','js-2'].includes(module.id)?'revisto':'planeado';
+  module.stepReview=['js-1','seg-1'].includes(module.id)?'revisto':'planeado';
 }
 export const allLessonIds = catalog.flatMap(c=>c.modules.flatMap(m=>m.lessons||[]));
 export const findModule = id => catalog.flatMap(c=>c.modules).find(m=>m.id===id);
